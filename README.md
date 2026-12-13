@@ -1,43 +1,29 @@
 # Droplet
 
-Convert videos to MP4, extract MP3 audio, or keep a copy of the original on your Mac.
+Convert videos to MP4, extract MP3 audio, or keep the original on your Mac.
 
-[Open the private website](https://droplet.leolunelove.chatgpt.site/)
+[Visit Droplet](https://leolunelove.github.io/Droplet/) · [Download for Mac](https://leolunelove.github.io/Droplet/downloads/Droplet-1.0.3-arm64.zip)
 
-![Droplet for Mac with its interactive preview against a golden mountain landscape](docs/droplet.png)
+![Droplet for Mac with a sample video demo](docs/droplet.png)
+
+## Mac preview
+
+Droplet 1.0.3 (build 4) requires Apple silicon and macOS 14 or later. Unzip the download and drag Droplet into Applications. This preview is locally signed. Apple has not notarized it, so macOS may prevent it from opening.
+
+Drop videos or folders into the app to convert them locally. To work with one of your uploads, copy its video link and press ⌘V. Confirm to open the upload in Studio, download your video there and bring the file back to Droplet. Only process media you have permission to use.
+
+The [release manifest](downloads/release.json) lists the ZIP size and SHA-256. The app uses an independent FFmpeg executable. See [build details](downloads/FFmpeg-build.txt), [source and acknowledgements](downloads/Acknowledgements.txt) and [license](downloads/FFmpeg-GPLv3.txt).
 
 ## Website
 
-This repository contains the static landing page, artwork and interactive demo. The demo simulates conversion with a sample clip and never reads or uploads your files. The Mac app works with local files and folders.
+GitHub Pages serves the static website from the repository root on main. The sample export is simulated. Link parsing happens on your device. No video is sent to this site.
 
-The hosted website and macOS download are owner-only. This public repository includes the release manifest for Droplet 1.0.2 (build 3). The application binaries stay private.
-
-## Run locally
-
-Run this command from the repository root. The site needs no package installation or build step.
+Run these commands from the repository root to check the website and serve it locally.
 
 ```sh
-python3 -m http.server 4873 --bind 127.0.0.1 --directory dist
-```
-
-Open [localhost](http://127.0.0.1:4873/). The demo, format selector and FAQ work in a fresh checkout. The download requires the private release files.
-
-## Check the site
-
-Run these checks with Node.js.
-
-```sh
-node --check dist/app.js
+node --check app.js
 node scripts/check.mjs
+python3 -m http.server 4873 --bind 127.0.0.1
 ```
 
-## Verify a private release
-
-With a verified copy of the Apple silicon ZIP, generate both parts and verify the assembled SHA-256 digest.
-
-```sh
-python3 scripts/prepare-download.py /path/to/Droplet-1.0.2-arm64.zip --version 1.0.2 --build 3
-node scripts/check.mjs --require-download
-```
-
-Git ignores the binary parts. The website checks both parts and the complete ZIP before handing it to the browser.
+Open [localhost](http://127.0.0.1:4873/).

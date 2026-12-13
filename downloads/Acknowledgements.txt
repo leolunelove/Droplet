@@ -1,0 +1,11 @@
+Droplet 1.0.3 • Mac preview
+Droplet uses FFmpeg as an independent command-line tool. Unaffiliated with Google or YouTube.
+
+FFmpeg 9.1, Apple Silicon static build by Martin Riedl
+Project and source: https://ffmpeg.org/ and https://github.com/FFmpeg/FFmpeg/tree/n9.1
+Build distribution: https://ffmpeg.martin-riedl.de/
+Exact build: macos/arm64/1795207104_9.1
+Build scripts and linked dependencies: https://git.martin-riedl.de/ffmpeg/build-script
+Configured with --enable-gpl --enable-version3. GPL version 3 or later.
+The full GPLv3 license is included in FFmpeg-GPLv3.txt. Exact configure and
+dependency-version information is included in FFmpeg-build.txt.

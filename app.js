@@ -17,11 +17,12 @@ function option(i){
   $('#explain').textContent=messages[i]
 }
 function show(next){
+  if(stage==='link' && next!=='link') clearLink()
   stage=next
   const focusLost=$('#stage').contains(document.activeElement)
   const panel=$('[data-panel="'+next+'"]')
   all('[data-panel]').forEach(p=>p.hidden=p!==panel)
-  $('.help').hidden=next==='help'||next==='saving'
+  $('.help').hidden=next==='help'||next==='saving'||next==='link'
   $('#announce').textContent=panel.querySelector('h2').textContent
   if(focusLost) panel.querySelector('button')?.focus({preventScroll:true})
 }
@@ -81,80 +82,70 @@ all('.options button').forEach((button,i)=>button.onclick=()=>{
   $('#tech').textContent=specs[i]
 })
 
-const modal=$('dialog'),download=$('#download'),notice=$('#notice'),progress=$('progress')
-let current=null
-const archive='Droplet-1.0.2-arm64.zip'
-const expected='a6a82c3c4f032147a5341d496a753702dfe0951bd8eeb376ffb7be6cd7aa8aab'
-const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)), b=>b.toString(16).padStart(2,'0')).join('')
-function idle(message=''){
-  notice.textContent=message
-  download.textContent='Download ZIP · 28.8 MB'
-  progress.hidden=true
-  current=null
-}
+const modal=$('dialog')
 all('.get').forEach(button=>button.onclick=()=>{
   if(playing)reset()
-  idle()
   modal.showModal()
 })
 $('#close').onclick=()=>modal.close()
-modal.onclose=()=>{current?.abort();idle()}
 modal.addEventListener('click',event=>{
   if(event.target!==modal)return
   const b=modal.getBoundingClientRect()
   if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close()
 })
-download.onclick=async()=>{
-  if(current){current.abort();idle('Download cancelled.');return}
-  const request=new AbortController()
-  current=request
-  const {signal}=request
-  download.textContent='Cancel download'
-  notice.textContent='Preparing Droplet…'
-  progress.value=0
-  progress.hidden=false
-  try{
-    const manifest=await fetch('downloads/release.json',{signal,cache:'no-store'})
-    if(!manifest.ok)throw Error()
-    const release=await manifest.json()
-    if(release.sha256!==expected||release.version!=='1.0.2'||release.build!==3||release.size!==28783508||release.parts.length!==2)throw Error()
-    const bytes=new Uint8Array(release.size)
-    let count=0
-    for(const [i,part] of release.parts.entries()){
-      if(part.name!=='droplet-1.0.2-3-0'+i+'.bin')throw Error()
-      const res=await fetch('downloads/'+part.name,{signal})
-      if(!res.ok)throw Error()
-      const reader=res.body.getReader()
-      const offset=count
-      for(;;){
-        const {value,done}=await reader.read()
-        if(done)break
-        signal.throwIfAborted()
-        bytes.set(value,count)
-        count+=value.length
-        progress.value=count*100/release.size
-        notice.textContent='Downloading · '+Math.floor(progress.value)+'%'
-      }
-      if(count-offset!==part.size||await hash(bytes.subarray(offset,count))!==part.sha256)throw Error()
-    }
-    signal.throwIfAborted()
-    notice.textContent='Checking download…'
-    if(count!==release.size||await hash(bytes)!==expected)throw Error()
-    signal.throwIfAborted()
-    const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}))
-    const link=document.createElement('a')
-    link.href=url
-    link.download=archive
-    document.body.append(link)
-    link.click()
-    link.remove()
-    setTimeout(()=>URL.revokeObjectURL(url),60000)
-    idle('ZIP verified. Check your browser’s downloads.')
-    download.textContent='Download again'
-  }catch(err){
-    if(signal.aborted)return
-    request.abort()
-    idle('Couldn’t verify the download. Check your connection and try again.')
-    download.textContent='Try again'
+
+const input=$('#linkInput')
+const hint=$('#linkHint')
+const guide=hint.textContent
+function restoreHint(){
+  hint.textContent=guide
+  hint.classList.remove('invalid')
+  input.removeAttribute('aria-invalid')
+}
+function clearLink(){input.value='';restoreHint()}
+function openLink(text=''){
+  stop()
+  show('link')
+  restoreHint()
+  input.value=text
+  input.focus()
+  if (innerWidth<=880) $('#demo').scrollIntoView({block:'center'})
+}
+function uploadURL(raw){
+  const value=raw.trim()
+  if(!value||value.length>4096||/[\s\\]/.test(value))return
+  let url
+  try {url=new URL(value.includes('://')?value:'https://'+value)}catch{return}
+  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.port)return
+  const host=url.hostname
+  const path=url.pathname.replace(/\/$/,'')
+  let id
+  if (['youtu.be','www.youtu.be'].includes(host)) id=path.slice(1)
+  else if(['youtube.com','www.youtube.com','music.youtube.com','m.youtube.com'].includes(host)){
+    if(path==='/watch' && url.searchParams.getAll('v').length===1) id=url.searchParams.get('v')
+    else id=path.match(/^\/(?:shorts|live|embed)\/([^/]+)$/)?.[1]
+  }else if(host==='studio.youtube.com') id=path.match(/^\/video\/([^/]+)\/edit$/)?.[1]
+  if(id && /^[a-zA-Z0-9_-]{11}$/.test(id))return 'https://studio.youtube.com/video/'+id+'/edit'
+}
+$('#paste').onclick=()=>openLink()
+$('#linkBack').onclick=()=>{reset();$('#paste').focus({preventScroll:true})}
+input.oninput=restoreHint
+document.addEventListener('paste',e=>{
+  if(modal.open||stage!=='idle'||e.target.closest('input,textarea,[contenteditable]'))return
+  const text=e.clipboardData?.getData('text/plain')
+  if(text && uploadURL(text)){e.preventDefault();openLink(text)}
+})
+$('#linkForm').onsubmit=e=>{
+  e.preventDefault()
+  const target=uploadURL(input.value)
+  if(!target){
+    hint.textContent='Paste the full share link for one video you uploaded.'
+    hint.classList.add('invalid')
+    input.setAttribute('aria-invalid','true')
+    input.focus()
+    return
   }
+  window.open(target,'_blank','noopener,noreferrer')
+  reset()
+  $('#paste').focus({preventScroll:true})
 }
