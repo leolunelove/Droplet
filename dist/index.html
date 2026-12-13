@@ -1,91 +1,97 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f7f3">
-  <title>Downtube — Keep the good stuff.</title>
-  <meta name="description" content="Save YouTube videos as MP3 or MP4 with a small, native Mac app. Downloads and conversions stay on your Mac.">
-  <meta property="og:title" content="Downtube — Keep the good stuff.">
-  <meta property="og:description" content="A calmer way to save YouTube videos and audio on your Mac.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://downtube.leolunelove.chatgpt.site/">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#131416">
+<title>Droplet — Convert video to MP4 or MP3 on Mac</title>
+<meta name="description" content="Convert videos to MP4, extract MP3 audio or keep an original copy. Droplet works locally on your Mac, one file or a whole folder at a time.">
+<meta property="og:title" content="Droplet for Mac">
+<meta property="og:description" content="Your videos. Your format. Convert to MP4 or MP3, right on your Mac.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" as="image" href="assets/horizon.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header wrap">
-    <a class="brand" href="#" aria-label="Downtube home"><img src="assets/app-icon.png" width="32" height="32" alt=""><span>downtube</span></a>
-    <nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#questions">Questions</a></nav>
-    <button class="button small" data-get-app>Get the Mac app</button>
-  </header>
+<body id="top">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.2 1c.1 1.4-.5 2.8-1.4 3.8-1 1.1-2.3 1.7-3.6 1.6-.2-1.4.5-2.9 1.4-3.8C14.5 1.6 16 .9 17.2 1ZM21 8.7c-3 1.8-3 6.5.6 8.1-1 2.8-3 6.2-5.1 6.2-1.4 0-2.1-.9-4-.9s-2.8.9-4 .9c-2.9 0-6.2-6.3-6-10.2.1-3.6 2.6-6.2 5.9-6.2 1.5 0 3.1 1 4.1 1s2.8-1.1 4.4-1.1c1.8 0 3.1.7 4.1 2.2Z"/></symbol>
+<symbol id="play" viewBox="0 0 20 20"><path fill="currentColor" d="M5 4.4c0-1.3 1.2-2 2.3-1.4L17 8.6a1.6 1.6 0 0 1 0 2.8L7.3 17C6.2 17.6 5 17 5 15.6Z"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><a class="brand" href="#top" aria-label="Droplet home"><img src="assets/droplet.svg" alt="Droplet" width="153" height="34"></a>
+<nav aria-label="Primary"><a href="#how-it-works">How it works</a><a href="#questions">FAQ</a><button class="get mini">Get Droplet</button></nav></header>
+<main id="main">
+<section class="hero" aria-labelledby="title">
+<div class="mountains"></div>
+<div class="wrap hero-grid">
+<div class="copy">
+<h1 id="title">Your videos.<br><em>Your format.</em></h1>
+<p>Convert videos to MP4, save the audio as MP3, or keep a copy of the original. All on your Mac.</p>
+<div class="actions"><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button><button id="playDemo"><span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span><span id="demoText">Play demo</span></button></div>
+<p class="fine">v1.0.2 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
+</div>
+<div class="product" id="demo" role="region" aria-label="Interactive demo using a sample video">
+<div class="window">
+<div class="toolbar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><button class="help" aria-label="About this demo">?</button></div>
+<img class="logo" src="assets/droplet.svg" alt="Droplet" width="180" height="40">
+<div id="stage">
+<div data-panel="idle">
+<h2>Drop videos here or choose files</h2><p>Back up originals or convert to MP4 or MP3.</p>
+<button class="app-button" id="choose" aria-label="Try a sample video in the demo">Try a sample video</button>
+<small>Need your uploads?</small>
+<div class="sources"><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio</a><a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">Google Takeout</a></div>
+</div>
+<div data-panel="format" hidden>
+<h2>Alpine dusk.mov</h2><p id="explain">Keep a copy in the original format.</p>
+<div class="selector" role="group" aria-label="Sample export format"><button aria-pressed="true">Original</button><button aria-pressed="false">MP4</button><button aria-pressed="false">MP3</button></div>
+<div class="pair"><button class="reset">Start over</button><button class="app-button" id="save">Save to folder…</button></div>
+</div>
+<div data-panel="saving" hidden><h2>Converting…</h2><p>1 of 1 · Alpine dusk.mov</p><div class="meter"><i></i></div><button id="cancel">Cancel</button></div>
+<div data-panel="done" hidden><h2>Sample saved</h2><p id="out"></p><div class="tick">✓</div><button class="reset">Start over</button></div>
+<div data-panel="help" hidden><h2>Try a sample video</h2><p>Choose a format and watch a simulated export. Your own files stay untouched. To convert them, download Droplet for Mac.</p><button id="back">Back to demo</button></div>
+</div>
+<span class="sr" aria-live="polite" id="announce"></span>
+</div>
+<div class="demo-label"><span>Interactive demo</span><span>Sample video</span></div>
+</div>
+</div>
+</section>
 
-  <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy reveal">
-        <p class="eyebrow">A calmer way to download.</p>
-        <h1 id="hero-title">Keep the<br>good stuff<span class="sage-stop">.</span></h1>
-        <p class="hero-description">Turn a YouTube link into a video or audio file. A small Mac app that keeps things simple, and your files on your Mac.</p>
-        <div class="hero-actions"><button class="button primary" data-get-app>Download for Mac</button><button class="text-button" id="see-demo">Try the preview</button></div>
-        <p class="fine">Mac preview 1.3.0 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
-      </div>
-      <div class="hero-product reveal" id="app-preview" aria-label="Interactive app preview. No videos are downloaded in this demonstration.">
-        <div class="preview-meta"><span>MADE TO FEEL AT HOME</span><span>ON YOUR MAC</span></div>
-        <div class="mac-window" data-state="ready">
-          <div class="mac-toolbar"><div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div><span>Downloads</span><button class="more" aria-label="Preview app settings" aria-expanded="false"><span aria-hidden="true">•••</span></button></div>
-          <div class="mac-main">
-            <div class="link-input"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 14.5 5-5m-7 9 1.5-1.5m-3-5-1.5 1.5a4.2 4.2 0 0 0 6 6l3-3m-3-9 3-3a4.2 4.2 0 0 1 6 6L18 12"/></svg><input aria-label="Example YouTube video link" value="https://youtu.be/coastline01" readonly><button id="paste-demo" aria-label="Preview pasting a video link">Paste</button></div>
-            <div class="video-content"><div class="video-inner">
-              <div class="video-info"><img src="assets/coast.svg" alt="Illustrated coastline thumbnail" width="56" height="46"><div><p class="video-title">A moment on the coast</p><p class="video-meta">North Shore Films · 03:42</p></div></div>
-              <div class="export-row"><label class="sr-only" for="demo-format">Preview format</label><select id="demo-format"><option value="mp4">MP4</option><option value="mp3">MP3</option></select><label class="sr-only" for="demo-quality">Preview quality</label><select id="demo-quality"><option>1080p</option><option>720p</option><option>Best available</option></select><button class="app-action" id="demo-download"><span class="action-mark" aria-hidden="true"></span><span class="action-label">Download</span></button></div>
-            </div></div>
-            <p class="loading-note" aria-hidden="true">Getting video details…</p>
-            <div class="job-status" hidden><span id="job-label">Saving video</span><button id="cancel-demo">Cancel</button></div>
-            <div class="app-footer"><span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2.5 6V4.5h5l2 2h8v9h-15Z"/></svg>Downloads</span><span id="demo-status">≈ 42 MB</span></div>
-          </div>
-          <div class="app-progress" aria-hidden="true"><span></span></div>
-          <div class="preview-settings" hidden><div><strong>Settings</strong><button id="close-preview-settings">Done</button></div><p>Save location<span>Downloads</span></p><p>Software update<span>Downloads 1.3.0</span></p><p class="preview-setting-note">Private update channel · This Mac only</p></div>
-          <span class="sr-only" id="demo-announcement" aria-live="polite"></span>
-        </div>
-        <div class="preview-under"><span>Interactive app preview</span><button id="replay-demo">Replay</button></div>
-        <div class="output-file" aria-hidden="true"><span class="file-icon">MP4</span><div><strong>A moment on the coast.mp4</strong><span>Saved to Downloads</span></div><span class="file-check">✓</span></div>
-      </div>
-    </section>
-
-    <section class="format-section" id="how-it-works" aria-labelledby="format-title">
-      <div class="wrap">
-        <div class="section-top reveal"><div><p class="eyebrow">A link in. A file out.</p><h2 id="format-title">Two ways<br>to keep it.</h2></div><div class="format-switch" role="group" aria-label="Explore formats"><button data-format="mp4" aria-pressed="true">Video</button><button data-format="mp3" aria-pressed="false">Audio</button></div></div>
-        <div class="format-showcase reveal">
-          <div class="format-art" data-format="mp4"><div class="video-sheet"><img src="assets/coast.svg" alt="An illustrated coastline used in the video preview"><span class="duration">03:42</span><span class="play-glyph" aria-hidden="true"></span></div><div class="format-file"><span id="large-extension">.mp4</span><span id="format-file-label">VIDEO FILE</span></div></div>
-          <div class="format-copy"><span class="format-tag" id="format-tag">THE WHOLE PICTURE</span><h3 id="format-headline">For the flight<br>home.</h3><p id="format-description">Save the video as an MP4, ready to watch when you’re away from a connection. Choose the quality that fits.</p><span class="format-detail" id="format-detail">H.264 video · AAC audio</span></div>
-        </div>
-        <div class="steps reveal"><div><span class="step-symbol" aria-hidden="true">⌘V</span><h3>Paste a link.</h3><p>Copy a YouTube video link. Paste it, or drop it into the app.</p></div><div><span class="step-symbol" aria-hidden="true">MP3 / MP4</span><h3>Make it yours.</h3><p>Pick audio or video, choose a quality and set your save folder.</p></div><div><span class="step-symbol" aria-hidden="true">✓</span><h3>Get on with your day.</h3><p>Download, pause or pick up later. Your finished file is right where you want it.</p></div></div>
-      </div>
-    </section>
-
-    <section class="local-section wrap" aria-labelledby="local-title">
-      <div class="local-heading reveal"><p class="eyebrow">Considered, down to the details.</p><h2 id="local-title">Less in the way.<br>More on your Mac.</h2><p>A useful little app should feel like it belongs.</p></div>
-      <div class="principles reveal"><article><h3>Native by nature.</h3><p>Mac menus, familiar shortcuts and a compact window that makes room when you need it.</p></article><article><h3>Converted locally.</h3><p>Downloading and conversion happen on your Mac. No app server handles your videos.</p></article><article><h3>A little breathing room.</h3><p>Clear progress, gentle transitions and a quiet saved state. No extra fuss when the job is done.</p></article></div>
-    </section>
-
-    <section class="questions wrap" id="questions" aria-labelledby="questions-title">
-      <div class="reveal"><p class="eyebrow">The useful details.</p><h2 id="questions-title">A few good<br>questions.</h2></div>
-      <div class="faq-list reveal">
-        <details><summary>Which Macs does it work on?<span aria-hidden="true"></span></summary><p>The current preview is for Apple silicon Macs running macOS 14 or later. An Intel build is not included.</p></details>
-        <details><summary>Can I save just the audio?<span aria-hidden="true"></span></summary><p>Yes. Choose MP3 and a bitrate from 128 to 320 kbps. For video, choose MP4; the app creates H.264 video with AAC audio for playback in QuickTime.</p></details>
-        <details><summary>Where do my downloads go?<span aria-hidden="true"></span></summary><p>Files save to your Downloads folder by default. You can choose another folder in the app. Existing files are never overwritten, and clearing history keeps your downloaded files.</p></details>
-        <details><summary>What can I download?<span aria-hidden="true"></span></summary><p>Public, unrestricted YouTube videos that you’re permitted to save. Private, paid, DRM-protected, age-restricted and actively live videos are not supported. Playlists and channels are not included. YouTube can change or block access.</p></details>
-        <details><summary>What should I know about this preview?<span aria-hidden="true"></span></summary><p>This is a locally signed preview, tested on this Mac. It isn’t Apple Developer ID signed or notarized for public distribution. The installer currently opens as Downloads. App updates use a private channel on this Mac.</p></details>
-      </div>
-    </section>
-
-    <section class="closing wrap reveal"><img src="assets/app-icon.png" alt="Downtube app icon" width="66" height="66"><h2>Your next good find.<br>Saved for later.</h2><button class="button primary" data-get-app>Download for Mac</button><p class="fine">Mac preview 1.3.0 · Apple silicon · macOS 14+</p></section>
-  </main>
-
-  <footer class="site-footer wrap"><a class="brand" href="#" aria-label="Downtube home"><span>downtube</span></a><p>A little utility. A little more yours.</p><span>Made for Mac.</span></footer>
-
-  <dialog id="download-dialog" aria-labelledby="download-title"><button class="dialog-close" aria-label="Close download details">×</button><img src="assets/app-icon.png" alt="" width="54" height="54"><p class="eyebrow">THE MAC PREVIEW</p><h2 id="download-title">A small home<br>for your downloads.</h2><p class="download-compat">Version 1.3.0 · Apple silicon · macOS 14+</p><p class="preview-note">Locally signed and tested on this Mac. This preview isn’t notarized for public distribution.</p><button class="button primary" id="start-download">Download the Mac preview</button><div class="download-progress" hidden><div class="download-track" role="progressbar" aria-label="Download preparation" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span></span></div><p id="download-progress-label" role="status">Preparing your download…</p></div><p class="download-error" role="alert" hidden></p><p class="installation-note">Open the disk image, then drag <strong>Downloads</strong> into Applications.</p></dialog>
-</body>
-</html>
+<section class="wrap workflow" id="how-it-works" aria-labelledby="how">
+<div class="guide"><h2 id="how">How it <em>works.</em></h2>
+<div class="steps">
+<div><h3>Choose your videos</h3><p>Drag a video or a whole folder into Droplet. You can also press <kbd>⌘</kbd> <kbd>O</kbd> to open the file picker.</p></div>
+<div><h3>Pick a format</h3><p>Keep the original, convert to MP4, or take just the sound with MP3.</p></div>
+<div><h3>Choose where to save</h3><p>Pick a destination in Finder. Droplet adds a number to matching filenames so existing copies stay safe.</p></div>
+</div></div>
+<div class="viewer" data-kind="MP4">
+<div class="frame" aria-hidden="true"><div class="scene"></div><div class="wave"></div><div class="file"><div class="file-art"></div><span>Alpine dusk.mov</span></div><span class="duration">03:42</span></div>
+<div class="options" role="group" aria-label="Compare output formats"><button aria-pressed="false">Original</button><button aria-pressed="true">MP4</button><button aria-pressed="false">MP3</button></div>
+<p aria-live="polite" id="tech">H.264 video · AAC audio</p>
+</div>
+</section>
+<section class="wrap faq" id="questions" aria-labelledby="faq">
+<h2 id="faq">Good to know<em>.</em></h2>
+<div>
+<details><summary>Can I paste a YouTube link?</summary><p>Droplet opens files and folders on your Mac. For your own uploads, download a video from <a href="https://studio.youtube.com/">YouTube Studio</a> or export a collection with <a href="https://takeout.google.com/">Google Takeout</a>. Unzip any archives first, then drop the videos into Droplet.</p></details>
+<details><summary>Which files can I open?</summary><p>Droplet accepts MP4, MOV, WebM, MKV, M4V, AVI and several other video formats. Choose Original to preserve multiple audio tracks, HDR or the source quality. MP3 requires an audio track.</p></details>
+<details><summary>Do my videos leave my Mac?</summary><p>Droplet processes files locally, without an account or uploads. Choose a local destination if you don’t want a cloud storage service to sync your exports.</p></details>
+<details><summary>Can I convert a whole folder?</summary><p>Yes. Droplet finds supported videos in the folder and its subfolders. It saves the results together in the destination you choose.</p></details>
+<details><summary>Will it work on my Mac?</summary><p>Droplet 1.0.2 runs on Apple silicon with macOS 14 or later. This private preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
+</div></section>
+</main>
+<footer class="wrap"><a href="#top"><img src="assets/droplet.svg" width="126" height="28" alt="Droplet home"></a><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button></footer>
+<dialog aria-labelledby="dl-title">
+<button id="close" aria-label="Close">×</button>
+<img alt="" width="58" height="58" src="assets/favicon.svg">
+<h2 id="dl-title">Droplet for Mac</h2>
+<p>Version 1.0.2 · Apple silicon · macOS 14+</p>
+<p>Unzip the download, then drag Droplet into Applications. This private preview is locally signed and hasn’t been notarized by Apple. macOS may block it.</p>
+<progress max="100" value="0" hidden></progress>
+<p role="status" id="notice"></p>
+<button class="primary" id="download">Download ZIP · 28.8 MB</button>
+</dialog>
+</body></html>

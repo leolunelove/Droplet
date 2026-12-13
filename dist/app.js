@@ -1,82 +1,160 @@
-'use strict';
-const $ = (selector, scope=document) => scope.querySelector(selector);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!reduced && 'IntersectionObserver' in window) {
-  document.documentElement.classList.add('js-motion');
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) {entry.target.classList.add('in-view');observer.unobserve(entry.target);}
-  }), {threshold:0.08});
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+'use strict'
+const $ = s => document.querySelector(s)
+const all = s => [...document.querySelectorAll(s)]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const modes = ['Original','MP4','MP3']
+const messages = ['Keep a copy in the original format.', 'Convert to MP4 video · H.264', 'Save audio only · 256 kbps MP3']
+const specs = ['A copy in the source format','H.264 video · AAC audio','MP3 audio · 256 kbps']
+const sample = ['Alpine dusk.mov','Alpine dusk.mp4','Alpine dusk.mp3']
+let stage='idle', choice=0, previous='idle', playing=false, timer
+function select(group, index){
+  $(group).style.setProperty('--index', index*100+'%')
+  all(group+' button').forEach((button,i)=>button.setAttribute('aria-pressed', String(index===i)))
 }
-const demo = $('.mac-window'), format = $('#demo-format'), quality = $('#demo-quality');
-const action = $('#demo-download'), actionLabel = $('.action-label'), demoStatus = $('#demo-status');
-const job = $('.job-status'), jobLabel = $('#job-label'), output = $('.output-file');
-let phase='ready', fraction=0, run=0, animation=0;
-function setPhase(next) {
-  phase=next;demo.dataset.state=next;job.hidden=!['saving','paused'].includes(next);
-  action.disabled=next==='loading';
-  actionLabel.textContent=next==='saved'?'Saved':next==='saving'?'Pause':next==='paused'?'Resume':'Download';
-  jobLabel.textContent=next==='paused'?'Download paused':`Saving ${format.value==='mp3'?'audio':'video'}`;
-  demoStatus.textContent=next==='saved'?'Saved to Downloads':next==='paused'?'Paused':next==='saving'?`${Math.floor(fraction)}%`:format.value==='mp3'?'≈ 7 MB':'≈ 42 MB';
-  $('#demo-announcement').textContent=next==='saved'?'Preview download complete':next==='saving'?'Preview download started':next==='paused'?'Preview paused':next==='loading'?'Reading example video details':'';
-  output.classList.toggle('visible',next==='saved');
-  output.setAttribute('aria-hidden',String(next!=='saved'));
+function option(i){
+  choice=i
+  select('.selector',i)
+  $('#explain').textContent=messages[i]
 }
-function resetDemo(){run++;cancelAnimationFrame(animation);fraction=0;demo.style.setProperty('--fraction','0');setPhase('ready');}
-async function loadDemo(auto=false){resetDemo();const id=run;setPhase('loading');await new Promise(resolve=>setTimeout(resolve,reduced?80:650));if(id!==run)return;setPhase('ready');if(auto){await new Promise(resolve=>setTimeout(resolve,reduced?80:550));if(id===run)startDemo();}}
-function startDemo(){
-  if(phase==='saved'){resetDemo();return;}
-  if(phase==='saving'){setPhase('paused');return;}
-  if(phase==='paused'){setPhase('saving');return;}
-  setPhase('saving');fraction=0;const id=++run;let last=performance.now();
-  function tick(now){if(id!==run)return;const dt=Math.min(100,now-last);last=now;if(phase==='saving'){fraction=Math.min(100,fraction+dt/38);demo.style.setProperty('--fraction',fraction.toFixed(3));demoStatus.textContent=`${Math.floor(fraction)}%`;}
-    if(fraction>=100){setPhase('saved');return;}animation=requestAnimationFrame(tick);}
-  animation=requestAnimationFrame(tick);
+function show(next){
+  stage=next
+  const focusLost=$('#stage').contains(document.activeElement)
+  const panel=$('[data-panel="'+next+'"]')
+  all('[data-panel]').forEach(p=>p.hidden=p!==panel)
+  $('.help').hidden=next==='help'||next==='saving'
+  $('#announce').textContent=panel.querySelector('h2').textContent
+  if(focusLost) panel.querySelector('button')?.focus({preventScroll:true})
 }
-action.addEventListener('click',startDemo);$('#cancel-demo').addEventListener('click',resetDemo);
-$('#paste-demo').addEventListener('click',()=>loadDemo());$('#replay-demo').addEventListener('click',()=>loadDemo(true));
-$('#see-demo').addEventListener('click',()=>{$('#app-preview').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});loadDemo(true);});
-const formatData={mp4:{headline:'For the flight<br>home.',description:'Save the video as an MP4, ready to watch when you’re away from a connection. Choose the quality that fits.',tag:'THE WHOLE PICTURE',detail:'H.264 video · AAC audio',label:'VIDEO FILE'},mp3:{headline:'For the long<br>way home.',description:'Keep just the audio as an MP3. A talk, an interview, something worth another listen. Choose a bitrate from 128 to 320 kbps.',tag:'JUST THE AUDIO',detail:'128–320 kbps · MP3 audio',label:'AUDIO FILE'}};
-function syncQualityWidth(){quality.style.width=(quality.selectedOptions[0].textContent.length*6+22)+'px';}
-syncQualityWidth();
-function chooseFormat(value){resetDemo();format.value=value;quality.replaceChildren(...(value==='mp3'?['256 kbps','320 kbps','192 kbps','128 kbps']:['1080p','720p','Best available']).map(text=>{const el=document.createElement('option');el.textContent=text;return el;}));
-  syncQualityWidth();const d=formatData[value];$('.format-art').dataset.format=value;$('#format-tag').textContent=d.tag;$('#format-headline').innerHTML=d.headline;$('#format-description').textContent=d.description;$('#format-detail').textContent=d.detail;$('#large-extension').textContent='.'+value;$('#format-file-label').textContent=d.label;
-  document.querySelectorAll('[data-format]').forEach(button=>{if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(button.dataset.format===value));});
-  $('.file-icon',output).textContent=value.toUpperCase();$('strong',output).textContent='A moment on the coast.'+value;demoStatus.textContent=value==='mp3'?'≈ 7 MB':'≈ 42 MB';
+function stop(){
+  clearTimeout(timer)
+  playing=false
+  $('#demoText').textContent='Play demo'
 }
-format.addEventListener('change',()=>chooseFormat(format.value));quality.addEventListener('change',()=>{resetDemo();syncQualityWidth();});
-document.querySelectorAll('button[data-format]').forEach(button=>button.addEventListener('click',()=>chooseFormat(button.dataset.format)));
-const settings=$('.preview-settings');$('.more').addEventListener('click',()=>{settings.hidden=!settings.hidden;$('.more').setAttribute('aria-expanded',String(!settings.hidden));});$('#close-preview-settings').addEventListener('click',()=>{settings.hidden=true;$('.more').setAttribute('aria-expanded','false');});
-const dialog=$('#download-dialog'),startButton=$('#start-download');let downloadController=null;
-document.querySelectorAll('[data-get-app]').forEach(button=>button.addEventListener('click',()=>dialog.showModal()));
-function closeDownload(){if(downloadController)downloadController.abort();dialog.close();}
-$('.dialog-close').addEventListener('click',closeDownload);dialog.addEventListener('cancel',()=>downloadController?.abort());
-dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeDownload();});
-function hex(bytes){return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');}
-async function downloadInstaller(){
-  if(downloadController)return;
-  const controller=new AbortController();downloadController=controller;
-  const progress=$('.download-progress'),track=$('.download-track'),fill=$('.download-track>span'),label=$('#download-progress-label'),error=$('.download-error');
-  progress.hidden=false;error.hidden=true;fill.style.width='0%';track.setAttribute('aria-valuenow','0');label.textContent='Preparing your download…';startButton.disabled=true;startButton.textContent='Preparing your download…';let received=0;
+function reset(){
+  stop()
+  option(0)
+  show('idle')
+}
+function save(){
+  clearTimeout(timer)
+  $('[data-panel="saving"] h2').textContent=choice?'Converting…':'Copying…'
+  show('saving')
+  timer=setTimeout(()=>{
+    $('#out').textContent=sample[choice]+' · Movies'
+    show('done')
+    stop()
+  },reduced.matches?450:2020)
+}
+$('#playDemo').onclick=()=>{
+  if(playing){reset();return}
+  reset()
+  playing=true
+  $('#demoText').textContent='Stop demo'
+  if (window.innerWidth<=880) $('#demo').scrollIntoView({block:'center'})
+  const steps=[()=>show('format'),()=>option(1),()=>option(2),save]
+  function step(){const action=steps.shift();action();if(steps.length)timer=setTimeout(step,1150)}
+  timer=setTimeout(step,650)
+}
+$('#choose').onclick=()=>{stop();option(0);show('format')}
+all('.selector button').forEach((b,i)=>b.onclick=()=>{stop();option(i)})
+$('#save').onclick=save
+$('#cancel').onclick=()=>{stop();show('format')}
+all('.reset').forEach(b=>b.onclick=reset)
+$('.help').onclick=()=>{stop();previous=stage;show('help');$('#back').focus({preventScroll:true})}
+$('#back').onclick=()=>{show(previous);$('.help').focus({preventScroll:true})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(stage==='help')$('#back').click();else reset()}})
+// The product demonstration accepts no personal files. Prevent navigation on a drop.
+for(const type of ['dragover','drop']) {
+  $('#demo').addEventListener(type,e=>{
+    e.preventDefault()
+    if(type==='drop'){stop();show('help');previous='idle'}
+  })
+}
+for(let k=0;k<51;k++){
+  const line=document.createElement('i')
+  line.style.height=(9+Math.pow(Math.sin(k*7.33),2)*(30+50*Math.pow(Math.sin(k*.23),2)))+'%'
+  $('.wave').append(line)
+}
+all('.options button').forEach((button,i)=>button.onclick=()=>{
+  select('.options',i)
+  $('.viewer').dataset.kind=modes[i]
+  $('#tech').textContent=specs[i]
+})
+
+const modal=$('dialog'),download=$('#download'),notice=$('#notice'),progress=$('progress')
+let current=null
+const archive='Droplet-1.0.2-arm64.zip'
+const expected='a6a82c3c4f032147a5341d496a753702dfe0951bd8eeb376ffb7be6cd7aa8aab'
+const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)), b=>b.toString(16).padStart(2,'0')).join('')
+function idle(message=''){
+  notice.textContent=message
+  download.textContent='Download ZIP · 28.8 MB'
+  progress.hidden=true
+  current=null
+}
+all('.get').forEach(button=>button.onclick=()=>{
+  if(playing)reset()
+  idle()
+  modal.showModal()
+})
+$('#close').onclick=()=>modal.close()
+modal.onclose=()=>{current?.abort();idle()}
+modal.addEventListener('click',event=>{
+  if(event.target!==modal)return
+  const b=modal.getBoundingClientRect()
+  if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close()
+})
+download.onclick=async()=>{
+  if(current){current.abort();idle('Download cancelled.');return}
+  const request=new AbortController()
+  current=request
+  const {signal}=request
+  download.textContent='Cancel download'
+  notice.textContent='Preparing Droplet…'
+  progress.value=0
+  progress.hidden=false
   try{
-    const response=await fetch('downloads/release.json',{signal:controller.signal});if(!response.ok)throw new Error('The download is unavailable.');const release=await response.json();
-    if(!Array.isArray(release.parts)||release.parts.length>20||!Number.isSafeInteger(release.size)||release.size<1||release.size>500000000)throw new Error('The download information is invalid.');
-    const parts=[];
-    for(const part of release.parts){
-      if(!/^installer-[0-9]{2}\.bin$/.test(part.name))throw new Error('The download information is invalid.');
-      const chunkResponse=await fetch('downloads/'+part.name+'?sha='+part.sha256,{signal:controller.signal});if(!chunkResponse.ok)throw new Error('The download couldn’t finish. Please try again.');
-      const reader=chunkResponse.body?.getReader();let chunks=[];let size=0;
-      if(reader){while(true){const {value,done}=await reader.read();if(done)break;chunks.push(value);size+=value.byteLength;received+=value.byteLength;const percent=Math.min(98,Math.floor(received/release.size*100));fill.style.width=percent+'%';track.setAttribute('aria-valuenow',String(percent));label.textContent=`Preparing your download · ${percent}%`;}}else{const bytes=await chunkResponse.arrayBuffer();chunks=[bytes];size=bytes.byteLength;received+=size;}
-      if(size!==part.size)throw new Error('The download was interrupted. Please try again.');
-      const blob=new Blob(chunks);if(hex(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))!==part.sha256)throw new Error('The download couldn’t be verified. Please try again.');parts.push(blob);
+    const manifest=await fetch('downloads/release.json',{signal,cache:'no-store'})
+    if(!manifest.ok)throw Error()
+    const release=await manifest.json()
+    if(release.sha256!==expected||release.version!=='1.0.2'||release.build!==3||release.size!==28783508||release.parts.length!==2)throw Error()
+    const bytes=new Uint8Array(release.size)
+    let count=0
+    for(const [i,part] of release.parts.entries()){
+      if(part.name!=='droplet-1.0.2-3-0'+i+'.bin')throw Error()
+      const res=await fetch('downloads/'+part.name,{signal})
+      if(!res.ok)throw Error()
+      const reader=res.body.getReader()
+      const offset=count
+      for(;;){
+        const {value,done}=await reader.read()
+        if(done)break
+        signal.throwIfAborted()
+        bytes.set(value,count)
+        count+=value.length
+        progress.value=count*100/release.size
+        notice.textContent='Downloading · '+Math.floor(progress.value)+'%'
+      }
+      if(count-offset!==part.size||await hash(bytes.subarray(offset,count))!==part.sha256)throw Error()
     }
-    if(received!==release.size)throw new Error('The download was interrupted. Please try again.');
-    label.textContent='Finishing your download…';const installer=new Blob(parts,{type:'application/x-apple-diskimage'});
-    if(hex(await crypto.subtle.digest('SHA-256',await installer.arrayBuffer()))!==release.sha256)throw new Error('The download couldn’t be verified. Please try again.');
-    if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
-    const url=URL.createObjectURL(installer);const anchor=document.createElement('a');anchor.href=url;anchor.download='Downtube-1.3.0-mac.dmg';anchor.hidden=true;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    fill.style.width='100%';track.setAttribute('aria-valuenow','100');label.textContent='Your Mac preview is ready. Check your downloads.';startButton.textContent='Download again';
-  }catch(e){if(e.name==='AbortError'){progress.hidden=true;startButton.textContent='Download the Mac preview';}else{error.hidden=false;error.textContent=e.message||'The download couldn’t finish. Please try again.';startButton.textContent='Try again';}}
-  finally{startButton.disabled=false;downloadController=null;}
+    signal.throwIfAborted()
+    notice.textContent='Checking download…'
+    if(count!==release.size||await hash(bytes)!==expected)throw Error()
+    signal.throwIfAborted()
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}))
+    const link=document.createElement('a')
+    link.href=url
+    link.download=archive
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),60000)
+    idle('ZIP verified. Check your browser’s downloads.')
+    download.textContent='Download again'
+  }catch(err){
+    if(signal.aborted)return
+    request.abort()
+    idle('Couldn’t verify the download. Check your connection and try again.')
+    download.textContent='Try again'
+  }
 }
-startButton.addEventListener('click',downloadInstaller);

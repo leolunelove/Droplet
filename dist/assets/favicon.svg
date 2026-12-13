@@ -1,1 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="15" fill="#202321"/><path d="M32 15v24m-9-9 9 9 9-9M18 42v7h28v-7" fill="none" stroke="#c7d4bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><title>Droplet</title><path fill="#FFCE65" d="M90 1C131 1 153 1 166 14C179 27 179 49 179 90S179 153 166 166S131 179 90 179S27 179 14 166S1 131 1 90S1 27 14 14S49 1 90 1Z"/>
+  <g transform="translate(26 25) scale(1.1607142857142858)"><path fill="#2C2115" d="M38 53C37 44 34 38 27 30C18 20 22 9 36 8C58 6 76 23 76 50L89 44C102 38 110 50 101 61L70 96C62 105 50 105 42 96L11 61C2 50 10 38 23 44Z"/></g></svg>
