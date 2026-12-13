@@ -1,1 +1,39 @@
-{"version":"1.0.3","build":4,"file":"Droplet-1.0.3-arm64.zip","size":28785393,"sha256":"67a06ca4800eaef7b61a040c8c39f8a2b85c85cd5023a383c2c80423a57e4584"}
+{
+  "version": "1.1.0",
+  "build": 5,
+  "file": "Droplet-1.1.0-arm64.zip",
+  "size": 133224381,
+  "sha256": "3bff6991e8531334c6dc8290bea4017645340aefb730a84eeaab0b27bae046eb",
+  "parts": [
+    {
+      "name": "droplet-1.1.0-5-00.bin",
+      "size": 22500000,
+      "sha256": "87baccf4c0246ddad95c48497e784aff3c2f7a54eb6923ec234ce92df534c7c5"
+    },
+    {
+      "name": "droplet-1.1.0-5-01.bin",
+      "size": 22500000,
+      "sha256": "7c8176fa1cb5ca8e01569a1185e549970ea045b722e36f11f6399e520db70cd7"
+    },
+    {
+      "name": "droplet-1.1.0-5-02.bin",
+      "size": 22500000,
+      "sha256": "6966b793e5fff7a181f98e93b5157e5029df38a34a8fda8c3f16be0b8d453d86"
+    },
+    {
+      "name": "droplet-1.1.0-5-03.bin",
+      "size": 22500000,
+      "sha256": "a67e04c3758bcac57105286ad3a0d85128cf0fc2b22d13acb88576fa36c228b2"
+    },
+    {
+      "name": "droplet-1.1.0-5-04.bin",
+      "size": 22500000,
+      "sha256": "b57dd242ebff7418a3c2de5201f3bc59568ccbd0186dd4e94e47b55fb2717fc3"
+    },
+    {
+      "name": "droplet-1.1.0-5-05.bin",
+      "size": 20724381,
+      "sha256": "0cd45ee49d96d07b132d8b1f3b8aea7960d0eef1df577557c5dee0823782180c"
+    }
+  ]
+}

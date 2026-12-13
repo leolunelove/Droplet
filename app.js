@@ -82,18 +82,85 @@ all('.options button').forEach((button,i)=>button.onclick=()=>{
   $('#tech').textContent=specs[i]
 })
 
-const modal=$('dialog')
+const modal=$('dialog'),download=$('#download'),notice=$('#notice'),progress=$('progress')
+let current=null
+const archive='Droplet-1.1.0-arm64.zip'
+const expected='3bff6991e8531334c6dc8290bea4017645340aefb730a84eeaab0b27bae046eb'
+const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)), b=>b.toString(16).padStart(2,'0')).join('')
+function idle(message=''){
+  notice.textContent=message
+  download.textContent='Download ZIP · 133.2 MB'
+  progress.hidden=true
+  current=null
+}
 all('.get').forEach(button=>button.onclick=()=>{
   if(playing)reset()
+  idle()
   modal.showModal()
 })
 $('#close').onclick=()=>modal.close()
+modal.onclose=()=>{current?.abort();idle()}
 modal.addEventListener('click',event=>{
   if(event.target!==modal)return
   const b=modal.getBoundingClientRect()
   if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close()
 })
+download.onclick=async()=>{
+  if(current){current.abort();idle('Download cancelled.');return}
+  const request=new AbortController()
+  current=request
+  const {signal}=request
+  download.textContent='Cancel download'
+  notice.textContent='Preparing Droplet…'
+  progress.value=0
+  progress.hidden=false
+  try{
+    const manifest=await fetch('downloads/release.json',{signal,cache:'no-store'})
+    if(!manifest.ok)throw Error()
+    const release=await manifest.json()
+    if(release.sha256!==expected||release.version!=='1.1.0'||release.build!==5||release.size!==133224381||release.parts.length!==6)throw Error()
+    const bytes=new Uint8Array(release.size)
+    let count=0
+    for(const [i,part] of release.parts.entries()){
+      if(part.name!=='droplet-1.1.0-5-0'+i+'.bin')throw Error()
+      const res=await fetch('downloads/'+part.name,{signal})
+      if(!res.ok)throw Error()
+      const reader=res.body.getReader()
+      const offset=count
+      for(;;){
+        const {value,done}=await reader.read()
+        if(done)break
+        signal.throwIfAborted()
+        bytes.set(value,count)
+        count+=value.length
+        progress.value=count*100/release.size
+        notice.textContent='Downloading · '+Math.floor(progress.value)+'%'
+      }
+      if(count-offset!==part.size||await hash(bytes.subarray(offset,count))!==part.sha256)throw Error()
+    }
+    signal.throwIfAborted()
+    notice.textContent='Checking download…'
+    if(count!==release.size||await hash(bytes)!==expected)throw Error()
+    signal.throwIfAborted()
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}))
+    const link=document.createElement('a')
+    link.href=url
+    link.download=archive
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),60000)
+    idle('ZIP verified. Check your browser’s downloads.')
+    download.textContent='Download again'
+  }catch(err){
+    if(signal.aborted)return
+    request.abort()
+    idle('Couldn’t verify the download. Check your connection and try again.')
+    download.textContent='Try again'
+  }
+}
 
+if(location.hash==='#download')$('.get').click()
 const input=$('#linkInput')
 const hint=$('#linkHint')
 const guide=hint.textContent
@@ -102,7 +169,7 @@ function restoreHint(){
   hint.classList.remove('invalid')
   input.removeAttribute('aria-invalid')
 }
-function clearLink(){input.value='';restoreHint()}
+function clearLink(){input.value='';$('#linkFormat').value='mp4';restoreHint()}
 function openLink(text=''){
   stop()
   show('link')
@@ -125,7 +192,7 @@ function uploadURL(raw){
     if(path==='/watch' && url.searchParams.getAll('v').length===1) id=url.searchParams.get('v')
     else id=path.match(/^\/(?:shorts|live|embed)\/([^/]+)$/)?.[1]
   }else if(host==='studio.youtube.com') id=path.match(/^\/video\/([^/]+)\/edit$/)?.[1]
-  if(id && /^[a-zA-Z0-9_-]{11}$/.test(id))return 'https://studio.youtube.com/video/'+id+'/edit'
+  if(id && /^[a-zA-Z0-9_-]{11}$/.test(id))return 'droplet://video/'+id+'?format='+$('#linkFormat').value
 }
 $('#paste').onclick=()=>openLink()
 $('#linkBack').onclick=()=>{reset();$('#paste').focus({preventScroll:true})}
@@ -139,13 +206,12 @@ $('#linkForm').onsubmit=e=>{
   e.preventDefault()
   const target=uploadURL(input.value)
   if(!target){
-    hint.textContent='Paste the full share link for one video you uploaded.'
+    hint.textContent='Paste the full share link for one public video.'
     hint.classList.add('invalid')
     input.setAttribute('aria-invalid','true')
     input.focus()
     return
   }
-  window.open(target,'_blank','noopener,noreferrer')
-  reset()
-  $('#paste').focus({preventScroll:true})
+  window.open(target,'_self')
+  hint.textContent='If nothing opens, install Droplet 1.1 or later on your Mac.'
 }

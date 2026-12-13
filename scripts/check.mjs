@@ -18,19 +18,28 @@ function checkLink(target) {
 }
 for (const [,url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) checkLink(url)
 for (const [,url] of css.matchAll(/url\(([^)]+)\)/g)) checkLink(url)
-assert.ok(html.includes('Drop videos here or choose files'))
+assert.ok(html.includes('Paste a link or drop videos here'))
 assert.ok(!html.includes('type="file"'))
 assert.ok(html.includes('Droplet'))
 
 const downloads = join(root, 'downloads')
 const manifest = JSON.parse(readFileSync(join(downloads, 'release.json')))
-assert.equal(manifest.version,'1.0.3')
-assert.equal(manifest.build,4)
-assert.equal(manifest.file,'Droplet-1.0.3-arm64.zip')
-assert.ok(html.includes('href="downloads/'+manifest.file+'"'))
+assert.equal(manifest.version,'1.1.0')
+assert.equal(manifest.build,5)
+assert.equal(manifest.file,'Droplet-1.1.0-arm64.zip')
 assert.ok(html.includes(manifest.version) && html.includes('Paste a link'))
-assert.ok(script.includes('uploadURL('))
-const zip=readFileSync(join(downloads,manifest.file))
-assert.equal(zip.length,manifest.size)
-assert.equal(createHash('sha256').update(zip).digest('hex'),manifest.sha256)
+assert.ok(script.includes('droplet://video/') && script.includes(manifest.sha256))
+const zip=process.argv[2]?readFileSync(process.argv[2]):null
+const hash=createHash('sha256')
+let offset=0
+for (const [i,part] of manifest.parts.entries()) {
+  assert.equal(part.name,'droplet-1.1.0-5-0'+i+'.bin')
+  const data=zip?zip.subarray(offset,offset+part.size):readFileSync(join(downloads,part.name))
+  assert.equal(data.length,part.size)
+  assert.equal(createHash('sha256').update(data).digest('hex'),part.sha256)
+  hash.update(data)
+  offset+=part.size
+}
+assert.equal(offset,manifest.size)
+assert.equal(hash.digest('hex'),manifest.sha256)
 console.log('Links, assets, release manifest and ZIP verified.')

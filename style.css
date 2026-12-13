@@ -151,3 +151,14 @@ footer img{width:108px;height:24px}.copy>p:not(.fine){max-width:360px;font-size:
 #download{margin-top:22px;cursor:pointer;letter-spacing:-.02em}
 #download.primary{font-weight:650}
 @media(max-width:410px){#stage .sources button{padding:10px 13px;font-size:.82rem}}
+
+#stage #paste,#stage #choose{display:block;width:min(214px,100%);margin:9px auto 0}
+#stage #paste{margin-top:22px}
+#stage [data-panel=idle] small{margin:16px auto 0;font-size:.78rem;max-width:95%}
+.video-input{display:flex;gap:8px;align-items:center}
+#linkInput{min-width:0;flex:1;margin:0}
+#linkFormat{color-scheme:dark;background:#282a2e;color:#f5f5f5;border:1px solid #ffffff25;border-radius:11px;padding:0 9px;height:42px;font:inherit;font-size:.9rem}
+#linkForm .pair{margin-top:16px}
+#linkHint{min-height:42px}
+progress[hidden]{display:none}
+@media(max-width:670px){#stage #paste{margin-top:12px}}

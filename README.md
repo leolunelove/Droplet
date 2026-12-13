@@ -1,18 +1,20 @@
 # Droplet
 
-Convert videos to MP4, extract MP3 audio, or keep the original on your Mac.
+Paste a video link or drop in a file. Save MP4 video or MP3 audio on your Mac.
 
-[Visit Droplet](https://leolunelove.github.io/Droplet/) · [Download for Mac](https://leolunelove.github.io/Droplet/downloads/Droplet-1.0.3-arm64.zip)
+[Visit Droplet](https://leolunelove.github.io/Droplet/) · [Download for Mac](https://leolunelove.github.io/Droplet/#download)
 
 ![Droplet for Mac with a sample video demo](docs/droplet.png)
 
 ## Mac preview
 
-Droplet 1.0.3 (build 4) requires Apple silicon and macOS 14 or later. Unzip the download and drag Droplet into Applications. This preview is locally signed. Apple has not notarized it, so macOS may prevent it from opening.
+Droplet 1.1.0 (build 5) requires Apple silicon and macOS 14 or later. Unzip the download and drag Droplet into Applications. This preview is locally signed. Apple has not notarized it, so macOS may prevent it from opening.
 
-Drop videos or folders into the app to convert them locally. To work with one of your uploads, copy its video link and press ⌘V. Confirm to open the upload in Studio, download your video there and bring the file back to Droplet. Only process media you have permission to use.
+Copy a supported public video link and press ⌘V in Droplet. Choose MP4 or MP3, click Download and pick a folder. Only download where permitted by the service and the rights holder. Droplet does not sign in or use browser cookies. The website can prefill a video and format in the installed app.
 
-The [release manifest](downloads/release.json) lists the ZIP size and SHA-256. The app uses an independent FFmpeg executable. See [build details](downloads/FFmpeg-build.txt), [source and acknowledgements](downloads/Acknowledgements.txt) and [license](downloads/FFmpeg-GPLv3.txt).
+Drop files or folders to convert them locally or keep original copies.
+
+The [release manifest](downloads/release.json) lists the ZIP size and SHA-256. The site assembles the ZIP in your browser and verifies its SHA-256. The app bundles yt-dlp, Deno, FFmpeg and FFprobe. See [build details](downloads/FFmpeg-build.txt), [source and acknowledgements](downloads/Acknowledgements.txt) and [license](downloads/FFmpeg-GPLv3.txt).
 
 ## Website
 

@@ -31,9 +31,9 @@
 <div class="wrap hero-grid">
 <div class="copy">
 <h1 id="title">Your videos.<br><em>Your format.</em></h1>
-<p>Convert videos to MP4, save the audio as MP3, or keep a copy of the original. All on your Mac.</p>
+<p>Paste a link or drop in a video. Save it as an MP4 or take just the audio as an MP3, right on your Mac.</p>
 <div class="actions"><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button><button id="playDemo"><span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span><span id="demoText">Play demo</span></button></div>
-<p class="fine">v1.0.3 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
+<p class="fine">v1.1.0 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
 </div>
 <div class="product" id="demo" role="region" aria-label="Interactive demo using a sample video">
 <div class="window">
@@ -41,16 +41,16 @@
 <img class="logo" src="assets/droplet.svg" alt="Droplet" width="180" height="40">
 <div id="stage">
 <div data-panel="idle">
-<h2>Drop videos here or choose files</h2><p>Back up originals or convert to MP4 or MP3.</p>
-<button class="app-button" id="choose" aria-label="Try a sample video in the demo">Try a sample video</button>
-<small>Working with your own uploads?</small>
-<div class="sources"><button id="paste">Paste a link</button><a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">Export in bulk</a></div>
+<h2>Paste a link or drop videos here</h2><p>Save MP4 video or MP3 audio to your Mac.</p>
+<button class="app-button" id="paste">Paste a link</button>
+<button id="choose" aria-label="Try a sample video in the demo">Try a sample video</button>
+<small>Only save media you have permission to download.</small>
 </div>
 <form data-panel="link" id="linkForm" hidden>
 <h2>Paste a link</h2>
-<p id="linkHint" aria-live="polite">Open your upload in Studio, export the video, then drop the file into the Mac app.</p>
-<input id="linkInput" type="text" inputmode="url" aria-label="Video link" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096" placeholder="Video link" aria-describedby="linkHint">
-<div class="pair"><button id="linkBack" type="button">Back</button><button class="app-button" type="submit">Open in Studio</button></div>
+<p id="linkHint" aria-live="polite">Choose a format, then finish the download in Droplet for Mac.</p>
+<div class="video-input"><input id="linkInput" type="text" inputmode="url" aria-label="Video link" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096" placeholder="Video link" aria-describedby="linkHint"><select aria-label="Download format" id="linkFormat"><option value="mp4">MP4</option><option value="mp3">MP3</option></select></div>
+<div class="pair"><button id="linkBack" type="button">Back</button><button class="app-button" type="submit">Open Droplet</button></div>
 </form>
 <div data-panel="format" hidden>
 <h2>Alpine dusk.mov</h2><p id="explain">Keep a copy in the original format.</p>
@@ -71,8 +71,8 @@
 <section class="wrap workflow" id="how-it-works" aria-labelledby="how">
 <div class="guide"><h2 id="how">How it <em>works.</em></h2>
 <div class="steps">
-<div><h3>Choose your videos</h3><p>Drag a video or a whole folder into Droplet. You can also press <kbd>⌘</kbd> <kbd>O</kbd> to open the file picker.</p></div>
-<div><h3>Pick a format</h3><p>Keep the original, convert to MP4, or take just the sound with MP3.</p></div>
+<div><h3>Add a video</h3><p>Press <kbd>⌘</kbd> <kbd>V</kbd> in Droplet to paste a video link. You can also drop in a file or a whole folder.</p></div>
+<div><h3>Pick a format</h3><p>Choose MP4 for video or MP3 for audio. Local files also have an Original option.</p></div>
 <div><h3>Choose where to save</h3><p>Pick a destination in Finder. Droplet adds a number to matching filenames so existing copies stay safe.</p></div>
 </div></div>
 <div class="viewer" data-kind="MP4">
@@ -84,11 +84,11 @@
 <section class="wrap faq" id="questions" aria-labelledby="faq">
 <h2 id="faq">Good to know<em>.</em></h2>
 <div>
-<details><summary>How do video links work?</summary><p>Use Paste a link for a video you own. Droplet reads the video ID on your device. Choose Open in Studio and sign in with the channel that uploaded it. Download the video there, then drop the file into the Mac app to convert it. For a collection, use Export in bulk and unzip the archive first.</p></details>
+<details><summary>How do video links work?</summary><p>Copy a public video link, press ⌘V in Droplet and choose MP4 or MP3. Click Download and pick a folder. The form above can also send the video ID and format to the installed Mac app. Only download when the service and rights holder allow it. Private videos and active live streams aren’t supported.</p></details>
 <details><summary>Which files can I open?</summary><p>Droplet accepts MP4, MOV, WebM, MKV, M4V, AVI and several other video formats. Choose Original to preserve multiple audio tracks, HDR or the source quality. MP3 requires an audio track.</p></details>
-<details><summary>Do my videos leave my Mac?</summary><p>Droplet processes files locally, without an account or uploads. Choose a local destination if you don’t want a cloud storage service to sync your exports.</p></details>
+<details><summary>Do my videos leave my Mac?</summary><p>Droplet processes files on your Mac. Downloads connect to the video service. Droplet never uploads your local files. Choose a local destination if you don’t want a cloud storage service to sync your exports.</p></details>
 <details><summary>Can I convert a whole folder?</summary><p>Yes. Droplet finds supported videos in the folder and its subfolders. It saves the results together in the destination you choose.</p></details>
-<details><summary>Will it work on my Mac?</summary><p>Droplet 1.0.3 runs on Apple silicon with macOS 14 or later. This preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
+<details><summary>Will it work on my Mac?</summary><p>Droplet 1.1.0 runs on Apple silicon with macOS 14 or later. This preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
 </div></section>
 </main>
 <footer class="wrap"><a href="#top"><img src="assets/droplet.svg" width="126" height="28" alt="Droplet home"></a><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button></footer>
@@ -96,8 +96,10 @@
 <button id="close" aria-label="Close">×</button>
 <img alt="" width="58" height="58" src="assets/favicon.svg">
 <h2 id="dl-title">Droplet for Mac</h2>
-<p>Version 1.0.3 · Apple silicon · macOS 14+</p>
+<p>Version 1.1.0 · Apple silicon · macOS 14+</p>
 <p>Unzip the download, then drag Droplet into Applications. This preview is locally signed and hasn’t been notarized by Apple. macOS may block it.</p>
-<a class="primary" href="downloads/Droplet-1.0.3-arm64.zip" download id="download">Download ZIP · 28.8 MB</a>
+<progress hidden max="100" value="0" aria-label="Download progress"></progress>
+<div id="notice" role="status"></div>
+<button class="primary" id="download">Download ZIP · 133.2 MB</button>
 </dialog>
 </body></html>

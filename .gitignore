@@ -8,4 +8,3 @@ dist/downloads/*.bin
 *.app/
 *.dmg
 *.zip
-!downloads/Droplet-1.0.3-arm64.zip

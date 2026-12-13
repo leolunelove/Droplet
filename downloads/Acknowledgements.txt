@@ -1,7 +1,17 @@
-Droplet 1.0.3 • Mac preview
-Droplet uses FFmpeg as an independent command-line tool. Unaffiliated with Google or YouTube.
+Droplet 1.1.0
 
-FFmpeg 9.1, Apple Silicon static build by Martin Riedl
+This native app invokes independent command-line programs bundled alongside it.
+All trademarks belong to their owners. This app is not affiliated with YouTube or Google.
+
+yt-dlp 2026.11.23
+Project: https://github.com/yt-dlp/yt-dlp
+Source: https://github.com/yt-dlp/yt-dlp/tree/2026.11.23
+Core: Unlicense. The PyInstaller macOS standalone distribution includes GPLv3+
+components and is distributed under GPLv3+. See yt-dlp-LICENSE.txt,
+yt-dlp-THIRD_PARTY_LICENSES.txt and FFmpeg-GPLv3.txt.
+Upstream source archive: https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.tar.gz
+
+FFmpeg / FFprobe 9.1, Apple Silicon static build by Martin Riedl
 Project and source: https://ffmpeg.org/ and https://github.com/FFmpeg/FFmpeg/tree/n9.1
 Build distribution: https://ffmpeg.martin-riedl.de/
 Exact build: macos/arm64/1795207104_9.1
@@ -9,3 +19,11 @@ Build scripts and linked dependencies: https://git.martin-riedl.de/ffmpeg/build-
 Configured with --enable-gpl --enable-version3. GPL version 3 or later.
 The full GPLv3 license is included in FFmpeg-GPLv3.txt. Exact configure and
 dependency-version information is included in FFmpeg-build.txt.
+
+Deno 2.9.8
+Project/source: https://github.com/denoland/deno/tree/v2.9.8
+License: MIT. See deno-LICENSE.txt. Upstream dependencies retain their licenses.
+Deno runs the official yt-dlp JavaScript challenge solver; it is not used to
+run arbitrary scripts supplied by video descriptions.
+
+Video requests go directly to YouTube and its media hosts. Droplet does not request account credentials or browser cookies.
