@@ -24,16 +24,16 @@ assert.ok(html.includes('Droplet'))
 
 const downloads = join(root, 'downloads')
 const manifest = JSON.parse(readFileSync(join(downloads, 'release.json')))
-assert.equal(manifest.version,'1.1.0')
-assert.equal(manifest.build,5)
-assert.equal(manifest.file,'Droplet-1.1.0-arm64.zip')
+assert.equal(manifest.version,'1.1.1')
+assert.equal(manifest.build,6)
+assert.equal(manifest.file,'Droplet-1.1.1-arm64.zip')
 assert.ok(html.includes(manifest.version) && html.includes('Paste a link'))
 assert.ok(script.includes('droplet://video/') && script.includes(manifest.sha256))
 const zip=process.argv[2]?readFileSync(process.argv[2]):null
 const hash=createHash('sha256')
 let offset=0
 for (const [i,part] of manifest.parts.entries()) {
-  assert.equal(part.name,'droplet-1.1.0-5-0'+i+'.bin')
+  assert.equal(part.name,'droplet-1.1.1-6-0'+i+'.bin')
   const data=zip?zip.subarray(offset,offset+part.size):readFileSync(join(downloads,part.name))
   assert.equal(data.length,part.size)
   assert.equal(createHash('sha256').update(data).digest('hex'),part.sha256)

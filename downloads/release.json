@@ -1,39 +1,39 @@
 {
-  "version": "1.1.0",
-  "build": 5,
-  "file": "Droplet-1.1.0-arm64.zip",
-  "size": 133224381,
-  "sha256": "3bff6991e8531334c6dc8290bea4017645340aefb730a84eeaab0b27bae046eb",
+  "version": "1.1.1",
+  "build": 6,
+  "file": "Droplet-1.1.1-arm64.zip",
+  "size": 133231310,
+  "sha256": "aae12867ca0133a5a704750fe87fd1e9d2177f026f9892f97bac4f52ed150ab1",
   "parts": [
     {
-      "name": "droplet-1.1.0-5-00.bin",
+      "name": "droplet-1.1.1-6-00.bin",
       "size": 22500000,
-      "sha256": "87baccf4c0246ddad95c48497e784aff3c2f7a54eb6923ec234ce92df534c7c5"
+      "sha256": "19a33a7c4195a278a2e5a723d70f290706996e199a027119855631eaf54b9543"
     },
     {
-      "name": "droplet-1.1.0-5-01.bin",
+      "name": "droplet-1.1.1-6-01.bin",
       "size": 22500000,
-      "sha256": "7c8176fa1cb5ca8e01569a1185e549970ea045b722e36f11f6399e520db70cd7"
+      "sha256": "033c22257dda55a8d4a2c2c5c3f1784a707fcf96751fd7b8a0e60a882c1cf780"
     },
     {
-      "name": "droplet-1.1.0-5-02.bin",
+      "name": "droplet-1.1.1-6-02.bin",
       "size": 22500000,
-      "sha256": "6966b793e5fff7a181f98e93b5157e5029df38a34a8fda8c3f16be0b8d453d86"
+      "sha256": "2789b7be4cf552e4a9322b1808520b43126944e612be1b88de913b737bc8f09f"
     },
     {
-      "name": "droplet-1.1.0-5-03.bin",
+      "name": "droplet-1.1.1-6-03.bin",
       "size": 22500000,
-      "sha256": "a67e04c3758bcac57105286ad3a0d85128cf0fc2b22d13acb88576fa36c228b2"
+      "sha256": "c1e2dabed7e0eb3bc6bd4609dcfa8f43aa1e7dca1f1353fd06080f910a6c1eca"
     },
     {
-      "name": "droplet-1.1.0-5-04.bin",
+      "name": "droplet-1.1.1-6-04.bin",
       "size": 22500000,
-      "sha256": "b57dd242ebff7418a3c2de5201f3bc59568ccbd0186dd4e94e47b55fb2717fc3"
+      "sha256": "ee08dc1af7bb2c98ab9aa2139d6205dc4eff61bb38320ab761774150069dd8d0"
     },
     {
-      "name": "droplet-1.1.0-5-05.bin",
-      "size": 20724381,
-      "sha256": "0cd45ee49d96d07b132d8b1f3b8aea7960d0eef1df577557c5dee0823782180c"
+      "name": "droplet-1.1.1-6-05.bin",
+      "size": 20731310,
+      "sha256": "7bc851dd620aedd20d1bd7479c91ac494b8454dc8727248249434291f4404094"
     }
   ]
 }

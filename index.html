@@ -7,15 +7,15 @@
 <link rel="canonical" href="https://leolunelove.github.io/Droplet/">
 <meta property="og:image" content="https://leolunelove.github.io/Droplet/docs/droplet.png">
 <title>Droplet — Convert video to MP4 or MP3 on Mac</title>
-<meta name="description" content="Convert videos to MP4, extract MP3 audio or keep an original copy. Droplet works locally on your Mac, one file or a whole folder at a time.">
+<meta name="description" content="Paste a video link or drop in a file. Save MP4 video or MP3 audio on your Mac.">
 <meta property="og:title" content="Droplet for Mac">
 <meta property="og:description" content="Your videos. Your format. Convert to MP4 or MP3, right on your Mac.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preload" as="image" href="assets/horizon.webp">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=1.1.1">
+<script defer src="app.js?v=1.1.1"></script>
 </head>
 <body id="top">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -33,7 +33,7 @@
 <h1 id="title">Your videos.<br><em>Your format.</em></h1>
 <p>Paste a link or drop in a video. Save it as an MP4 or take just the audio as an MP3, right on your Mac.</p>
 <div class="actions"><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button><button id="playDemo"><span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span><span id="demoText">Play demo</span></button></div>
-<p class="fine">v1.1.0 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
+<p class="fine">v1.1.1 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
 </div>
 <div class="product" id="demo" role="region" aria-label="Interactive demo using a sample video">
 <div class="window">
@@ -48,7 +48,7 @@
 </div>
 <form data-panel="link" id="linkForm" hidden>
 <h2>Paste a link</h2>
-<p id="linkHint" aria-live="polite">Choose a format, then finish the download in Droplet for Mac.</p>
+<p id="linkHint" aria-live="polite">Choose a format and open Droplet for Mac.</p>
 <div class="video-input"><input id="linkInput" type="text" inputmode="url" aria-label="Video link" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096" placeholder="Video link" aria-describedby="linkHint"><select aria-label="Download format" id="linkFormat"><option value="mp4">MP4</option><option value="mp3">MP3</option></select></div>
 <div class="pair"><button id="linkBack" type="button">Back</button><button class="app-button" type="submit">Open Droplet</button></div>
 </form>
@@ -88,7 +88,7 @@
 <details><summary>Which files can I open?</summary><p>Droplet accepts MP4, MOV, WebM, MKV, M4V, AVI and several other video formats. Choose Original to preserve multiple audio tracks, HDR or the source quality. MP3 requires an audio track.</p></details>
 <details><summary>Do my videos leave my Mac?</summary><p>Droplet processes files on your Mac. Downloads connect to the video service. Droplet never uploads your local files. Choose a local destination if you don’t want a cloud storage service to sync your exports.</p></details>
 <details><summary>Can I convert a whole folder?</summary><p>Yes. Droplet finds supported videos in the folder and its subfolders. It saves the results together in the destination you choose.</p></details>
-<details><summary>Will it work on my Mac?</summary><p>Droplet 1.1.0 runs on Apple silicon with macOS 14 or later. This preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
+<details><summary>Will it work on my Mac?</summary><p>Droplet 1.1.1 runs on Apple silicon with macOS 14 or later. This preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
 </div></section>
 </main>
 <footer class="wrap"><a href="#top"><img src="assets/droplet.svg" width="126" height="28" alt="Droplet home"></a><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button></footer>
@@ -96,7 +96,7 @@
 <button id="close" aria-label="Close">×</button>
 <img alt="" width="58" height="58" src="assets/favicon.svg">
 <h2 id="dl-title">Droplet for Mac</h2>
-<p>Version 1.1.0 · Apple silicon · macOS 14+</p>
+<p>Version 1.1.1 · Apple silicon · macOS 14+</p>
 <p>Unzip the download, then drag Droplet into Applications. This preview is locally signed and hasn’t been notarized by Apple. macOS may block it.</p>
 <progress hidden max="100" value="0" aria-label="Download progress"></progress>
 <div id="notice" role="status"></div>

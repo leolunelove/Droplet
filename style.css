@@ -58,7 +58,11 @@ em{color:var(--yellow);font-style:normal}
 .meter i{display:block;background:var(--yellow);height:100%;transform-origin:left;animation:fill 2s linear both}
 .tick{margin:18px auto;width:44px;line-height:44px;border-radius:50%;background:var(--yellow);color:#302311;font-weight:700;font-size:24px}
 [data-panel=help] p{max-width:310px;margin:14px auto 23px}
-[data-panel]{animation:appear .4s var(--ease) both}
+[data-panel]:not(.morph){animation:appear .4s var(--ease) both}
+.morph .pair button,.morph #paste,.morph #choose{position:relative;overflow:hidden}
+.morph button span{display:grid;justify-content:center;white-space:nowrap}
+.morph button .outgoing{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
+.morph h2,.morph p,.morph small{animation:appear .28s var(--ease) both}
 .copy>*{animation:appear .7s var(--ease) both}.copy>p{animation-delay:.08s}.copy .actions,.copy .fine{animation-delay:.15s}
 .product{animation:rise .95s .07s var(--ease) both}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}

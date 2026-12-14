@@ -16,12 +16,63 @@ function option(i){
   select('.selector',i)
   $('#explain').textContent=messages[i]
 }
+// Match the app's two actions across panels. Move sideways before crossing rows.
+function actions(panel){
+  return panel.dataset.panel==='idle'
+    ? [$('#paste'),$('#choose')]
+    : [panel.querySelector('.pair .app-button'),panel.querySelector('.pair button:first-child')]
+}
+function moveActions(panel,from,back){
+  const duration=back?390:510
+  const ease='cubic-bezier(.4,0,.2,1)'
+  actions(panel).forEach((button,i)=>{
+    const a=from[i].rect,b=button.getBoundingClientRect()
+    const dx=a.left-b.left+(a.width-b.width)/2
+    const dy=a.top-b.top+(a.height-b.height)/2
+    // Keep the label and corner radius at their natural size as the button narrows.
+    const frame=(x,y,width)=>({
+      transform:'translate('+x+'px,'+y+'px)',width:width+'px',minWidth:0,
+      marginInline:back?'auto':(b.width-width)/2+'px',flexShrink:0
+    })
+    const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+    button.animate(Array.from({length:25},(_,k)=>{
+      const t=back?1-k/24:k/24
+      const side=smooth(t/.58),drop=smooth((t-.36)/.64)
+      const x=back?side:1-side, y=back?drop:1-drop
+      return frame(dx*x,dy*y,b.width+(a.width-b.width)*x)
+    }),{duration})
+    const label=document.createElement('span')
+    label.textContent=button.textContent
+    button.replaceChildren(label)
+    label.animate({transform:['translateY('+(back?'-':'')+'170%)','translateY(0)']},
+      {duration:duration*.55,easing:ease,fill:'backwards'})
+    const old=document.createElement('span')
+    old.className='outgoing'
+    old.setAttribute('aria-hidden','true')
+    old.textContent=from[i].text
+    button.append(old)
+    if(old.scrollWidth>button.clientWidth+3){old.remove();return}
+    old.animate({transform:['translateY(0)','translateY('+(back?'':'-')+'85%)']},
+      {duration:duration*.55,easing:ease,fill:'forwards'}).finished.then(()=>old.remove(),()=>old.remove())
+  })
+  const picker=panel.querySelector('.selector,.video-input')
+  if(picker)picker.animate({clipPath:['inset(48% 50% round 24px)','inset(0 -6px round 10px)']},
+    {duration:250,delay:240,easing:ease,fill:'backwards'})
+}
 function show(next){
+  const current=$('[data-panel="'+stage+'"]')
+  const morph=!reduced.matches && ((stage==='idle' && ['link','format'].includes(next)) ||
+    (next==='idle' && ['link','format'].includes(stage)))
+  const from=morph && actions(current).map(b=>({rect:b.getBoundingClientRect(),text:b.firstChild.textContent}))
+  for(const animation of current.getAnimations({subtree:true}))animation.cancel()
+  current.querySelectorAll('.outgoing').forEach(el=>el.remove())
   if(stage==='link' && next!=='link') clearLink()
   stage=next
   const focusLost=$('#stage').contains(document.activeElement)
   const panel=$('[data-panel="'+next+'"]')
+  panel.classList.toggle('morph',morph)
   all('[data-panel]').forEach(p=>p.hidden=p!==panel)
+  if(morph)moveActions(panel,from,next==='idle')
   $('.help').hidden=next==='help'||next==='saving'||next==='link'
   $('#announce').textContent=panel.querySelector('h2').textContent
   if(focusLost) panel.querySelector('button')?.focus({preventScroll:true})
@@ -84,8 +135,8 @@ all('.options button').forEach((button,i)=>button.onclick=()=>{
 
 const modal=$('dialog'),download=$('#download'),notice=$('#notice'),progress=$('progress')
 let current=null
-const archive='Droplet-1.1.0-arm64.zip'
-const expected='3bff6991e8531334c6dc8290bea4017645340aefb730a84eeaab0b27bae046eb'
+const archive='Droplet-1.1.1-arm64.zip'
+const expected='aae12867ca0133a5a704750fe87fd1e9d2177f026f9892f97bac4f52ed150ab1'
 const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)), b=>b.toString(16).padStart(2,'0')).join('')
 function idle(message=''){
   notice.textContent=message
@@ -115,14 +166,14 @@ download.onclick=async()=>{
   progress.value=0
   progress.hidden=false
   try{
-    const manifest=await fetch('downloads/release.json',{signal,cache:'no-store'})
+    const manifest=await fetch('downloads/release.json?v=1.1.1',{signal,cache:'no-store'})
     if(!manifest.ok)throw Error()
     const release=await manifest.json()
-    if(release.sha256!==expected||release.version!=='1.1.0'||release.build!==5||release.size!==133224381||release.parts.length!==6)throw Error()
+    if(release.file!==archive||release.sha256!==expected||release.version!=='1.1.1'||release.build!==6||release.size!==133231310||release.parts.length!==6)throw Error()
     const bytes=new Uint8Array(release.size)
     let count=0
     for(const [i,part] of release.parts.entries()){
-      if(part.name!=='droplet-1.1.0-5-0'+i+'.bin')throw Error()
+      if(part.name!=='droplet-1.1.1-6-0'+i+'.bin')throw Error()
       const res=await fetch('downloads/'+part.name,{signal})
       if(!res.ok)throw Error()
       const reader=res.body.getReader()

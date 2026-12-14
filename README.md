@@ -6,9 +6,11 @@ Paste a video link or drop in a file. Save MP4 video or MP3 audio on your Mac.
 
 ![Droplet for Mac with a sample video demo](docs/droplet.png)
 
-## Mac preview
+## Droplet 1.1.1
 
-Droplet 1.1.0 (build 5) requires Apple silicon and macOS 14 or later. Unzip the download and drag Droplet into Applications. This preview is locally signed. Apple has not notarized it, so macOS may prevent it from opening.
+Paste a link and the buttons move into place as the format picker opens. Start over reverses the transition. Droplet respects Reduce Motion.
+
+Build 6 requires Apple silicon and macOS 14 or later. Unzip the download and drag Droplet into Applications. This preview is locally signed. Apple has not notarized it, so macOS may prevent it from opening.
 
 Copy a supported public video link and press ⌘V in Droplet. Choose MP4 or MP3, click Download and pick a folder. Only download where permitted by the service and the rights holder. Droplet does not sign in or use browser cookies. The website can prefill a video and format in the installed app.
 
