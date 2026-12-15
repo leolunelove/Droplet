@@ -7,15 +7,15 @@
 <link rel="canonical" href="https://leolunelove.github.io/Droplet/">
 <meta property="og:image" content="https://leolunelove.github.io/Droplet/docs/droplet.png">
 <title>Droplet — Convert video to MP4 or MP3 on Mac</title>
-<meta name="description" content="Paste a video link or drop in a file. Save MP4 video or MP3 audio on your Mac.">
+<meta name="description" content="Paste a video link or choose a file on your Mac. Save an MP4 or extract MP3 audio.">
 <meta property="og:title" content="Droplet for Mac">
 <meta property="og:description" content="Your videos. Your format. Convert to MP4 or MP3, right on your Mac.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preload" as="image" href="assets/horizon.webp">
-<link rel="stylesheet" href="style.css?v=1.1.1">
-<script defer src="app.js?v=1.1.1"></script>
+<link rel="stylesheet" href="style.css?v=1.2.0">
+<script defer src="app.js?v=1.2.0"></script>
 </head>
 <body id="top">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -31,49 +31,43 @@
 <div class="wrap hero-grid">
 <div class="copy">
 <h1 id="title">Your videos.<br><em>Your format.</em></h1>
-<p>Paste a link or drop in a video. Save it as an MP4 or take just the audio as an MP3, right on your Mac.</p>
-<div class="actions"><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button><button id="playDemo"><span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span><span id="demoText">Play demo</span></button></div>
-<p class="fine">v1.1.1 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
+<p>Paste a link or choose a file on your Mac. Save the video as an MP4 or just the audio as an MP3.</p>
+<div class="actions"><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button><button id="playDemo"><span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span><span id="demoText">Watch demo</span></button></div>
+<p class="fine">v1.2.0 <span>·</span> Apple silicon <span>·</span> macOS 14+</p>
 </div>
 <div class="product" id="demo" role="region" aria-label="Interactive demo using a sample video">
 <div class="window">
-<div class="toolbar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><button class="help" aria-label="About this demo">?</button></div>
-<img class="logo" src="assets/droplet.svg" alt="Droplet" width="180" height="40">
-<div id="stage">
-<div data-panel="idle">
-<h2>Paste a link or drop videos here</h2><p>Save MP4 video or MP3 audio to your Mac.</p>
-<button class="app-button" id="paste">Paste a link</button>
-<button id="choose" aria-label="Try a sample video in the demo">Try a sample video</button>
-<small>Only save media you have permission to download.</small>
+<div class="toolbar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<img src="assets/droplet.svg" alt="Droplet" width="104" height="24">
+<button id="gear" aria-label="Preview Quick Save" title="Quick Save"><svg viewBox="0 0 24 24"><path d="M10 2h4l.6 2.7 1.9.8 2.4-1.4 2.8 3-1.5 2.3.8 1.8 2 .4v3.2l-2.3.4-1 1.8 1 2.2-2.6 2.3-2-1.3-1.9.8-.5 2H10l-.6-2.2-1.9-.8-2 1.1L3 18.5l1.1-2.1-.8-1.9L1 14v-3.6l2.4-.6.7-1.9-1.2-2 2.7-2.6 2.1 1.4 1.8-.7Z"/><circle cx="12" cy="12.5" r="4"/></svg></button></div>
+<form id="linkForm">
+<div class="sources">
+<button type="button" id="paste" class="gold"><svg viewBox="0 0 24 24"><path d="M10 13a4.6 4.6 0 0 0 6.5 0l4-4a4.6 4.6 0 0 0-6.5-6.5l-3 3M14 11a4.6 4.6 0 0 0-6.5 0l-4 4A4.6 4.6 0 0 0 10 21.5l3-3"/></svg>Paste link <span>⌘V</span></button>
+<button type="button" id="choose"><svg viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l2 2h9q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z M2 9h20"/></svg>Try sample</button>
 </div>
-<form data-panel="link" id="linkForm" hidden>
-<h2>Paste a link</h2>
-<p id="linkHint" aria-live="polite">Choose a format and open Droplet for Mac.</p>
-<div class="video-input"><input id="linkInput" type="text" inputmode="url" aria-label="Video link" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096" placeholder="Video link" aria-describedby="linkHint"><select aria-label="Download format" id="linkFormat"><option value="mp4">MP4</option><option value="mp3">MP3</option></select></div>
-<div class="pair"><button id="linkBack" type="button">Back</button><button class="app-button" type="submit">Open Droplet</button></div>
-</form>
-<div data-panel="format" hidden>
-<h2>Alpine dusk.mov</h2><p id="explain">Keep a copy in the original format.</p>
-<div class="selector" role="group" aria-label="Sample export format"><button aria-pressed="true">Original</button><button aria-pressed="false">MP4</button><button aria-pressed="false">MP3</button></div>
-<div class="pair"><button class="reset">Start over</button><button class="app-button" id="save">Save to folder…</button></div>
+<div class="media">
+<div id="thumbnail"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="3"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4Z"/></svg></div>
+<div class="metadata"><strong id="titleLine">Save a video or just the audio</strong>
+<input id="linkInput" type="text" inputmode="url" aria-label="Video link" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096" placeholder="Paste video link" aria-describedby="linkHint" hidden>
+<div id="linkHint" role="status">Paste a link, or try the sample video.</div></div>
+<button type="button" id="clear" aria-label="Clear selection" hidden>×</button>
+<div class="bar" hidden></div>
 </div>
-<div data-panel="saving" hidden><h2>Converting…</h2><p>1 of 1 · Alpine dusk.mov</p><div class="meter"><i></i></div><button id="cancel">Cancel</button></div>
-<div data-panel="done" hidden><h2>Sample saved</h2><p id="out"></p><div class="tick">✓</div><button class="reset">Start over</button></div>
-<div data-panel="help" hidden><h2>Try a sample video</h2><p>Choose a format and watch a simulated export. Your own files stay untouched. To convert them, download Droplet for Mac.</p><button id="back">Back to demo</button></div>
+<div class="selector" role="group" aria-label="Choose format">
+<button type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5M7 12h10"/></svg>Video <span>MP4</span></button>
+<button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3v4l-5 1v10a4 3 0 1 1-2-3V5Z" fill="currentColor"/></svg>Audio <span>MP3</span></button>
 </div>
-<span class="sr" aria-live="polite" id="announce"></span>
-</div>
-<div class="demo-label"><span>Interactive demo</span><span>Sample video</span></div>
-</div>
-</div>
-</section>
-
+<div class="dest"><span><svg viewBox="0 0 24 24"><path stroke="none" fill="#8bc4f0" d="M1 5q0-2 2-2h6l2 2h10q2 0 2 2v1H1Zm0 4h22v9q0 2-2 2H3q-2 0-2-2Z"/></svg>Downloads</span>
+<button id="save" type="submit" disabled>Save MP4</button></div>
+</form></div>
+<div class="demo-label"><span>Interactive demo</span><button id="quick">Quick Save ↗</button></div>
+</div></div></section>
 <section class="wrap workflow" id="how-it-works" aria-labelledby="how">
 <div class="guide"><h2 id="how">How it <em>works.</em></h2>
 <div class="steps">
-<div><h3>Add a video</h3><p>Press <kbd>⌘</kbd> <kbd>V</kbd> in Droplet to paste a video link. You can also drop in a file or a whole folder.</p></div>
+<div><h3>Add a video</h3><p>Press <kbd>⌘</kbd> <kbd>V</kbd> in Droplet to paste a video link. Use Choose files to convert videos already on your Mac.</p></div>
 <div><h3>Pick a format</h3><p>Choose MP4 for video or MP3 for audio. Local files also have an Original option.</p></div>
-<div><h3>Choose where to save</h3><p>Pick a destination in Finder. Droplet adds a number to matching filenames so existing copies stay safe.</p></div>
+<div><h3>Choose where to save</h3><p>Click Save or press Return. Droplet starts in Downloads and remembers the last folder you picked.</p></div>
 </div></div>
 <div class="viewer" data-kind="MP4">
 <div class="frame" aria-hidden="true"><div class="scene"></div><div class="wave"></div><div class="file"><div class="file-art"></div><span>Alpine dusk.mov</span></div><span class="duration">03:42</span></div>
@@ -84,11 +78,12 @@
 <section class="wrap faq" id="questions" aria-labelledby="faq">
 <h2 id="faq">Good to know<em>.</em></h2>
 <div>
-<details><summary>How do video links work?</summary><p>Copy a public video link, press ⌘V in Droplet and choose MP4 or MP3. Click Download and pick a folder. The form above can also send the video ID and format to the installed Mac app. Only download when the service and rights holder allow it. Private videos and active live streams aren’t supported.</p></details>
+<details><summary>How do video links work?</summary><p>Copy a public video link, press ⌘V in Droplet and choose MP4 or MP3. Check the folder and click Save. The form above can also send the video ID and format to the installed Mac app. Only download when the service and rights holder allow it. Private videos and active live streams aren’t supported.</p></details>
+<details><summary>Can I save from the menu bar?</summary><p>Yes. Turn on Quick Save in Menu Bar from the gear in Droplet. Copy a video link, click the menu bar arrow and choose video or audio. Saving starts immediately in the folder shown. You can close the main window and keep Droplet running.</p></details>
 <details><summary>Which files can I open?</summary><p>Droplet accepts MP4, MOV, WebM, MKV, M4V, AVI and several other video formats. Choose Original to preserve multiple audio tracks, HDR or the source quality. MP3 requires an audio track.</p></details>
 <details><summary>Do my videos leave my Mac?</summary><p>Droplet processes files on your Mac. Downloads connect to the video service. Droplet never uploads your local files. Choose a local destination if you don’t want a cloud storage service to sync your exports.</p></details>
 <details><summary>Can I convert a whole folder?</summary><p>Yes. Droplet finds supported videos in the folder and its subfolders. It saves the results together in the destination you choose.</p></details>
-<details><summary>Will it work on my Mac?</summary><p>Droplet 1.1.1 runs on Apple silicon with macOS 14 or later. This preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
+<details><summary>Will it work on my Mac?</summary><p>Droplet 1.2.0 runs on Apple silicon with macOS 14 or later. This preview is signed locally and hasn’t been notarized by Apple. macOS may block it from opening.</p></details>
 </div></section>
 </main>
 <footer class="wrap"><a href="#top"><img src="assets/droplet.svg" width="126" height="28" alt="Droplet home"></a><button class="get primary"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</button></footer>
@@ -96,10 +91,14 @@
 <button id="close" aria-label="Close">×</button>
 <img alt="" width="58" height="58" src="assets/favicon.svg">
 <h2 id="dl-title">Droplet for Mac</h2>
-<p>Version 1.1.1 · Apple silicon · macOS 14+</p>
+<p>Version 1.2.0 · Apple silicon · macOS 14+</p>
 <p>Unzip the download, then drag Droplet into Applications. This preview is locally signed and hasn’t been notarized by Apple. macOS may block it.</p>
 <progress hidden max="100" value="0" aria-label="Download progress"></progress>
 <div id="notice" role="status"></div>
 <button class="primary" id="download">Download ZIP · 133.2 MB</button>
 </dialog>
+<dialog id="film" aria-label="Droplet demo"><button aria-label="Close video">×</button><video playsinline controls preload="none" aria-label="Droplet before and after. Paste a link, choose MP3 and save to Downloads. Quick Save is also available in the menu bar."></video></dialog>
+<dialog id="shortcut" aria-label="Quick Save preview"><button aria-label="Close preview">×</button><h2>Quick Save</h2>
+<p>Turn on Quick Save in Menu Bar from Droplet’s gear menu. Copy a link, then choose video or audio to save it straight to your folder.</p>
+<img src="docs/quick-save.png" width="348" height="353" alt="Quick Save menu with MP4 video, MP3 audio and Downloads selected" loading="lazy"></dialog>
 </body></html>

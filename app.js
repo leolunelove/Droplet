@@ -3,124 +3,10 @@ const $ = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const modes = ['Original','MP4','MP3']
-const messages = ['Keep a copy in the original format.', 'Convert to MP4 video · H.264', 'Save audio only · 256 kbps MP3']
 const specs = ['A copy in the source format','H.264 video · AAC audio','MP3 audio · 256 kbps']
-const sample = ['Alpine dusk.mov','Alpine dusk.mp4','Alpine dusk.mp3']
-let stage='idle', choice=0, previous='idle', playing=false, timer
 function select(group, index){
   $(group).style.setProperty('--index', index*100+'%')
   all(group+' button').forEach((button,i)=>button.setAttribute('aria-pressed', String(index===i)))
-}
-function option(i){
-  choice=i
-  select('.selector',i)
-  $('#explain').textContent=messages[i]
-}
-// Match the app's two actions across panels. Move sideways before crossing rows.
-function actions(panel){
-  return panel.dataset.panel==='idle'
-    ? [$('#paste'),$('#choose')]
-    : [panel.querySelector('.pair .app-button'),panel.querySelector('.pair button:first-child')]
-}
-function moveActions(panel,from,back){
-  const duration=back?390:510
-  const ease='cubic-bezier(.4,0,.2,1)'
-  actions(panel).forEach((button,i)=>{
-    const a=from[i].rect,b=button.getBoundingClientRect()
-    const dx=a.left-b.left+(a.width-b.width)/2
-    const dy=a.top-b.top+(a.height-b.height)/2
-    // Keep the label and corner radius at their natural size as the button narrows.
-    const frame=(x,y,width)=>({
-      transform:'translate('+x+'px,'+y+'px)',width:width+'px',minWidth:0,
-      marginInline:back?'auto':(b.width-width)/2+'px',flexShrink:0
-    })
-    const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
-    button.animate(Array.from({length:25},(_,k)=>{
-      const t=back?1-k/24:k/24
-      const side=smooth(t/.58),drop=smooth((t-.36)/.64)
-      const x=back?side:1-side, y=back?drop:1-drop
-      return frame(dx*x,dy*y,b.width+(a.width-b.width)*x)
-    }),{duration})
-    const label=document.createElement('span')
-    label.textContent=button.textContent
-    button.replaceChildren(label)
-    label.animate({transform:['translateY('+(back?'-':'')+'170%)','translateY(0)']},
-      {duration:duration*.55,easing:ease,fill:'backwards'})
-    const old=document.createElement('span')
-    old.className='outgoing'
-    old.setAttribute('aria-hidden','true')
-    old.textContent=from[i].text
-    button.append(old)
-    if(old.scrollWidth>button.clientWidth+3){old.remove();return}
-    old.animate({transform:['translateY(0)','translateY('+(back?'':'-')+'85%)']},
-      {duration:duration*.55,easing:ease,fill:'forwards'}).finished.then(()=>old.remove(),()=>old.remove())
-  })
-  const picker=panel.querySelector('.selector,.video-input')
-  if(picker)picker.animate({clipPath:['inset(48% 50% round 24px)','inset(0 -6px round 10px)']},
-    {duration:250,delay:240,easing:ease,fill:'backwards'})
-}
-function show(next){
-  const current=$('[data-panel="'+stage+'"]')
-  const morph=!reduced.matches && ((stage==='idle' && ['link','format'].includes(next)) ||
-    (next==='idle' && ['link','format'].includes(stage)))
-  const from=morph && actions(current).map(b=>({rect:b.getBoundingClientRect(),text:b.firstChild.textContent}))
-  for(const animation of current.getAnimations({subtree:true}))animation.cancel()
-  current.querySelectorAll('.outgoing').forEach(el=>el.remove())
-  if(stage==='link' && next!=='link') clearLink()
-  stage=next
-  const focusLost=$('#stage').contains(document.activeElement)
-  const panel=$('[data-panel="'+next+'"]')
-  panel.classList.toggle('morph',morph)
-  all('[data-panel]').forEach(p=>p.hidden=p!==panel)
-  if(morph)moveActions(panel,from,next==='idle')
-  $('.help').hidden=next==='help'||next==='saving'||next==='link'
-  $('#announce').textContent=panel.querySelector('h2').textContent
-  if(focusLost) panel.querySelector('button')?.focus({preventScroll:true})
-}
-function stop(){
-  clearTimeout(timer)
-  playing=false
-  $('#demoText').textContent='Play demo'
-}
-function reset(){
-  stop()
-  option(0)
-  show('idle')
-}
-function save(){
-  clearTimeout(timer)
-  $('[data-panel="saving"] h2').textContent=choice?'Converting…':'Copying…'
-  show('saving')
-  timer=setTimeout(()=>{
-    $('#out').textContent=sample[choice]+' · Movies'
-    show('done')
-    stop()
-  },reduced.matches?450:2020)
-}
-$('#playDemo').onclick=()=>{
-  if(playing){reset();return}
-  reset()
-  playing=true
-  $('#demoText').textContent='Stop demo'
-  if (window.innerWidth<=880) $('#demo').scrollIntoView({block:'center'})
-  const steps=[()=>show('format'),()=>option(1),()=>option(2),save]
-  function step(){const action=steps.shift();action();if(steps.length)timer=setTimeout(step,1150)}
-  timer=setTimeout(step,650)
-}
-$('#choose').onclick=()=>{stop();option(0);show('format')}
-all('.selector button').forEach((b,i)=>b.onclick=()=>{stop();option(i)})
-$('#save').onclick=save
-$('#cancel').onclick=()=>{stop();show('format')}
-all('.reset').forEach(b=>b.onclick=reset)
-$('.help').onclick=()=>{stop();previous=stage;show('help');$('#back').focus({preventScroll:true})}
-$('#back').onclick=()=>{show(previous);$('.help').focus({preventScroll:true})}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(stage==='help')$('#back').click();else reset()}})
-// The product demonstration accepts no personal files. Prevent navigation on a drop.
-for(const type of ['dragover','drop']) {
-  $('#demo').addEventListener(type,e=>{
-    e.preventDefault()
-    if(type==='drop'){stop();show('help');previous='idle'}
-  })
 }
 for(let k=0;k<51;k++){
   const line=document.createElement('i')
@@ -135,8 +21,8 @@ all('.options button').forEach((button,i)=>button.onclick=()=>{
 
 const modal=$('dialog'),download=$('#download'),notice=$('#notice'),progress=$('progress')
 let current=null
-const archive='Droplet-1.1.1-arm64.zip'
-const expected='aae12867ca0133a5a704750fe87fd1e9d2177f026f9892f97bac4f52ed150ab1'
+const archive='Droplet-1.2.0-arm64.zip'
+const expected='8aa585397e32082112426b851294785a17784cfc50bf5022fc143a9927b6b90f'
 const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)), b=>b.toString(16).padStart(2,'0')).join('')
 function idle(message=''){
   notice.textContent=message
@@ -145,7 +31,7 @@ function idle(message=''){
   current=null
 }
 all('.get').forEach(button=>button.onclick=()=>{
-  if(playing)reset()
+
   idle()
   modal.showModal()
 })
@@ -166,14 +52,14 @@ download.onclick=async()=>{
   progress.value=0
   progress.hidden=false
   try{
-    const manifest=await fetch('downloads/release.json?v=1.1.1',{signal,cache:'no-store'})
+    const manifest=await fetch('downloads/release.json?v=1.2.0',{signal,cache:'no-store'})
     if(!manifest.ok)throw Error()
     const release=await manifest.json()
-    if(release.file!==archive||release.sha256!==expected||release.version!=='1.1.1'||release.build!==6||release.size!==133231310||release.parts.length!==6)throw Error()
+    if(release.file!==archive||release.sha256!==expected||release.version!=='1.2.0'||release.build!==8||release.size!==133242798||release.parts.length!==6)throw Error()
     const bytes=new Uint8Array(release.size)
     let count=0
     for(const [i,part] of release.parts.entries()){
-      if(part.name!=='droplet-1.1.1-6-0'+i+'.bin')throw Error()
+      if(part.name!=='droplet-1.2.0-8-0'+i+'.bin')throw Error()
       const res=await fetch('downloads/'+part.name,{signal})
       if(!res.ok)throw Error()
       const reader=res.body.getReader()
@@ -212,23 +98,6 @@ download.onclick=async()=>{
 }
 
 if(location.hash==='#download')$('.get').click()
-const input=$('#linkInput')
-const hint=$('#linkHint')
-const guide=hint.textContent
-function restoreHint(){
-  hint.textContent=guide
-  hint.classList.remove('invalid')
-  input.removeAttribute('aria-invalid')
-}
-function clearLink(){input.value='';$('#linkFormat').value='mp4';restoreHint()}
-function openLink(text=''){
-  stop()
-  show('link')
-  restoreHint()
-  input.value=text
-  input.focus()
-  if (innerWidth<=880) $('#demo').scrollIntoView({block:'center'})
-}
 function uploadURL(raw){
   const value=raw.trim()
   if(!value||value.length>4096||/[\s\\]/.test(value))return
@@ -243,26 +112,94 @@ function uploadURL(raw){
     if(path==='/watch' && url.searchParams.getAll('v').length===1) id=url.searchParams.get('v')
     else id=path.match(/^\/(?:shorts|live|embed)\/([^/]+)$/)?.[1]
   }else if(host==='studio.youtube.com') id=path.match(/^\/video\/([^/]+)\/edit$/)?.[1]
-  if(id && /^[a-zA-Z0-9_-]{11}$/.test(id))return 'droplet://video/'+id+'?format='+$('#linkFormat').value
+  if(id && /^[a-zA-Z0-9_-]{11}$/.test(id))return 'droplet://video/'+id+'?format='+format()
+}
+const input=$('#linkInput'),hint=$('#linkHint'),titleLine=$('#titleLine'),save=$('#save')
+let stage='idle',choice=0,timer
+function format(){return choice?'mp3':'mp4'}
+function show(mode){
+  clearTimeout(timer)
+  stage=mode
+  const empty=mode==='idle',link=mode==='link',busy=mode==='saving',done=mode==='done'
+  $('#thumbnail').classList.toggle('sample',!empty&&!link)
+  $('#paste').classList.toggle('gold',empty||done)
+  $('#clear').hidden=empty||busy
+  $('.bar').hidden=!busy
+  input.hidden=!link
+  if(!link)input.value=''
+  input.removeAttribute('aria-invalid')
+  hint.classList.remove('invalid')
+  titleLine.hidden=link
+  titleLine.textContent=empty?'Save a video or just the audio':done?'Alpine dusk.'+format():'Alpine dusk'
+  hint.textContent=empty?'Paste a link, or try the sample video.':link?'Open in Droplet for Mac.':busy?'Saving sample…':done?'Demo complete · No file saved':'Sample video · 03:42'
+  for(const b of all('.sources button,.selector button'))b.disabled=busy
+  save.disabled=empty
+  save.classList.toggle('gold',!empty&&!busy&&!done)
+  save.textContent=link?'Open Droplet':done?'Try again':busy?'Cancel':'Save '+format().toUpperCase()
+}
+function reset(){show('idle');$('#paste').focus({preventScroll:true})}
+function openLink(value=''){
+  show('link')
+  input.value=value
+  input.focus({preventScroll:true})
+  if(innerWidth<=880)$('#demo').scrollIntoView({block:'center'})
 }
 $('#paste').onclick=()=>openLink()
-$('#linkBack').onclick=()=>{reset();$('#paste').focus({preventScroll:true})}
-input.oninput=restoreHint
-document.addEventListener('paste',e=>{
-  if(modal.open||stage!=='idle'||e.target.closest('input,textarea,[contenteditable]'))return
-  const text=e.clipboardData?.getData('text/plain')
-  if(text && uploadURL(text)){e.preventDefault();openLink(text)}
+$('#choose').onclick=()=>show('sample')
+$('#clear').onclick=reset
+input.oninput=()=>{
+  hint.textContent='Open in Droplet for Mac.'
+  hint.classList.remove('invalid')
+  input.removeAttribute('aria-invalid')
+}
+all('.selector button').forEach((b,i)=>b.onclick=()=>{
+  choice=i
+  select('.selector',i)
+  show(stage==='done'?'sample':stage)
 })
 $('#linkForm').onsubmit=e=>{
   e.preventDefault()
+  if(stage==='idle')return
+  if(stage==='done'){reset();return}
+  if(stage==='saving'){show('sample');return}
+  if(stage==='sample'){
+    show('saving')
+    timer=setTimeout(()=>show('done'),reduced.matches?450:1750)
+    return
+  }
   const target=uploadURL(input.value)
   if(!target){
-    hint.textContent='Paste the full share link for one public video.'
+    hint.textContent='Paste a valid public video link.'
     hint.classList.add('invalid')
     input.setAttribute('aria-invalid','true')
     input.focus()
     return
   }
   window.open(target,'_self')
-  hint.textContent='If nothing opens, install Droplet 1.1 or later on your Mac.'
+  hint.textContent='If nothing opens, install Droplet on your Mac.'
+}
+document.addEventListener('paste',e=>{
+  if($('dialog[open]')||stage==='saving'||e.target.closest('input,textarea,[contenteditable]'))return
+  const text=e.clipboardData?.getData('text/plain')
+  if(text&&uploadURL(text)){e.preventDefault();openLink(text)}
+})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('dialog[open]')&&stage!=='idle')reset()
+})
+for(const type of ['dragover','drop'])$('#demo').addEventListener(type,e=>{
+  e.preventDefault()
+  if(type==='drop'&&stage!=='saving'){show('idle');hint.textContent='Choose files in the Mac app to convert them.'}
+})
+const film=$('#film'),video=$('#film video'),quick=$('#shortcut')
+$('#playDemo').onclick=()=>{
+  const size=matchMedia('(orientation: portrait)').matches?'1080x1920':'1920x1080'
+  video.src='docs/Droplet-1.2.0-'+size+'-60fps.mp4'
+  film.showModal()
+  video.play().catch(()=>{})
+}
+film.onclose=()=>{video.pause();video.removeAttribute('src');video.load()}
+$('#gear').onclick=$('#quick').onclick=()=>quick.showModal()
+for(const d of [film,quick]){
+  d.querySelector('button').onclick=()=>d.close()
+  d.onclick=e=>{if(e.target===d)d.close()}
 }

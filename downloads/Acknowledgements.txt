@@ -1,4 +1,4 @@
-Droplet 1.1.0
+Droplet 1.2.0
 
 This native app invokes independent command-line programs bundled alongside it.
 All trademarks belong to their owners. This app is not affiliated with YouTube or Google.

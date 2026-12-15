@@ -18,22 +18,22 @@ function checkLink(target) {
 }
 for (const [,url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) checkLink(url)
 for (const [,url] of css.matchAll(/url\(([^)]+)\)/g)) checkLink(url)
-assert.ok(html.includes('Paste a link or drop videos here'))
+assert.ok(html.includes('Paste link') && html.includes('Quick Save in Menu Bar') && !html.includes('drop videos here'))
 assert.ok(!html.includes('type="file"'))
 assert.ok(html.includes('Droplet'))
 
 const downloads = join(root, 'downloads')
 const manifest = JSON.parse(readFileSync(join(downloads, 'release.json')))
-assert.equal(manifest.version,'1.1.1')
-assert.equal(manifest.build,6)
-assert.equal(manifest.file,'Droplet-1.1.1-arm64.zip')
+assert.equal(manifest.version,'1.2.0')
+assert.equal(manifest.build,8)
+assert.equal(manifest.file,'Droplet-1.2.0-arm64.zip')
 assert.ok(html.includes(manifest.version) && html.includes('Paste a link'))
 assert.ok(script.includes('droplet://video/') && script.includes(manifest.sha256))
 const zip=process.argv[2]?readFileSync(process.argv[2]):null
 const hash=createHash('sha256')
 let offset=0
 for (const [i,part] of manifest.parts.entries()) {
-  assert.equal(part.name,'droplet-1.1.1-6-0'+i+'.bin')
+  assert.equal(part.name,'droplet-1.2.0-8-0'+i+'.bin')
   const data=zip?zip.subarray(offset,offset+part.size):readFileSync(join(downloads,part.name))
   assert.equal(data.length,part.size)
   assert.equal(createHash('sha256').update(data).digest('hex'),part.sha256)
@@ -43,3 +43,11 @@ for (const [i,part] of manifest.parts.entries()) {
 assert.equal(offset,manifest.size)
 assert.equal(hash.digest('hex'),manifest.sha256)
 console.log('Links, assets, release manifest and ZIP verified.')
+for(const size of ['1920x1080','1080x1920']){
+  checkLink('docs/Droplet-'+manifest.version+'-'+size+'-60fps.mp4')
+}
+assert.ok(script.includes('docs/Droplet-'+manifest.version+'-'))
+assert.ok(html.includes('app.js?v='+manifest.version))
+assert.ok(html.includes('style.css?v='+manifest.version))
+assert.ok(script.includes('release.size!=='+manifest.size))
+assert.ok(script.includes('release.build!=='+manifest.build))
